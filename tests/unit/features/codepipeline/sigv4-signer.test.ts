@@ -51,7 +51,10 @@ describe('CodePipeline sigv4-signer', () => {
     globalThis.fetch = fetchMock;
 
     const result = await executeCodePipelineApi(
-      { AccessKeyId: 'AKIAIOSFODNN7EXAMPLE', SecretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY' },
+      {
+        AccessKeyId: 'AKIAIOSFODNN7EXAMPLE',
+        SecretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'
+      },
       'GetPipelineState',
       { name: 'my-pipe' },
       'us-west-2'
@@ -70,9 +73,7 @@ describe('CodePipeline sigv4-signer', () => {
     expect(headers['X-Amz-Target']).toBe('CodePipeline_20150709.GetPipelineState');
     expect(headers['X-Amz-Date']).toMatch(/^\d{8}T\d{6}Z$/);
     expect(headers['X-Amz-Security-Token']).toBeUndefined();
-    expect(headers['Authorization']).toContain(
-      'AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/'
-    );
+    expect(headers['Authorization']).toContain('AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/');
     expect(headers['Authorization']).toContain('/us-west-2/codepipeline/aws4_request');
     expect(headers['Authorization']).toContain(
       'SignedHeaders=content-type;host;x-amz-date;x-amz-target;x-amz-user-agent'
