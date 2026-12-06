@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   formatServiceName,
+  getServiceHomePath,
   getCatalogServices,
   getUnifiedSearchPool
 } from '../../../src/services/service-catalog';
@@ -27,6 +28,16 @@ describe('service-catalog', () => {
 
     it('should handle empty string gracefully', () => {
       expect(formatServiceName('')).toBe('');
+    });
+  });
+
+  describe('getServiceHomePath', () => {
+    it('returns versioned home paths for route53, connect, sns, cloudfront and standard path otherwise', () => {
+      expect(getServiceHomePath('s3')).toBe('s3/home');
+      expect(getServiceHomePath('route53')).toBe('route53/v2/home');
+      expect(getServiceHomePath('connect')).toBe('connect/v2/home');
+      expect(getServiceHomePath('sns')).toBe('sns/v3/home');
+      expect(getServiceHomePath('cloudfront')).toBe('cloudfront/v4/home');
     });
   });
 

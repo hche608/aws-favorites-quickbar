@@ -206,6 +206,19 @@ describe('service-list-renderer', () => {
       expect(mockOnRenderComplete).toHaveBeenCalled();
     });
 
+    it('should call onRenderComplete callback when filteredServices is empty', () => {
+      renderServiceList(
+        serviceListElement,
+        [],
+        [],
+        'nonexistent',
+        mockOnServiceClick,
+        mockOnRenderComplete
+      );
+
+      expect(mockOnRenderComplete).toHaveBeenCalled();
+    });
+
     it('should not call onRenderComplete when not provided', () => {
       expect(() => {
         renderServiceList(serviceListElement, mockServices, [], '', mockOnServiceClick);

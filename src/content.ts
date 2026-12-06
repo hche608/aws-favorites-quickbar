@@ -36,7 +36,7 @@ import { storage as browserStorage } from './browser-api';
 import { Service } from './types';
 import { loadSettings, applyVisualMode } from './settings';
 import { resolveServiceIcon } from './services/service-icons';
-import { formatServiceName } from './services/service-catalog';
+import { formatServiceName, getServiceHomePath } from './services/service-catalog';
 import { normalizeServiceId } from './services/service-aliases';
 import { initCodePipelineHover } from './features/codepipeline/hover-detector';
 import { buildUserFavorites, updateIconsInBackground } from './quickbar/content-updater';
@@ -142,14 +142,7 @@ async function init(): Promise<void> {
         (id) => normalizeServiceId(id) === normalizeServiceId(currentServiceId)
       )
     ) {
-      let homePath = `${currentServiceId}/home`;
-      if (currentServiceId === 'route53' || currentServiceId === 'connect') {
-        homePath = `${currentServiceId}/v2/home`;
-      } else if (currentServiceId === 'sns') {
-        homePath = `${currentServiceId}/v3/home`;
-      } else if (currentServiceId === 'cloudfront') {
-        homePath = `${currentServiceId}/v4/home`;
-      }
+      const homePath = getServiceHomePath(currentServiceId);
       const active: Service = cachedMap[currentServiceId] || {
         id: currentServiceId,
         name: formatServiceName(currentServiceId),

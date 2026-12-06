@@ -142,7 +142,9 @@ function setupEventListeners(): void {
       const target = e.target as HTMLInputElement;
       const value = parseInt(target.value, 10);
       if (value >= 1 && value <= 50) {
-        saveMaxServicesSetting(value);
+        saveMaxServicesSetting(value).catch(() =>
+          showStorageWarning('Failed to save max services setting. Please try again.')
+        );
         updateFavoritesBadge(favoritesBadgeElement, currentFavorites.length, value);
       }
     });
@@ -152,7 +154,9 @@ function setupEventListeners(): void {
     visualModeSelectElement.addEventListener('change', (e) => {
       const mode = (e.target as HTMLSelectElement).value as VisualMode;
       if (mode === 'light' || mode === 'dark') {
-        saveVisualModeSetting(mode);
+        saveVisualModeSetting(mode).catch(() =>
+          showStorageWarning('Failed to save theme setting. Please try again.')
+        );
       }
     });
   }
@@ -160,7 +164,9 @@ function setupEventListeners(): void {
   if (codePipelineHoverInputElement) {
     codePipelineHoverInputElement.addEventListener('change', (e) => {
       const checked = (e.target as HTMLInputElement).checked;
-      saveCodePipelineHoverPreference(checked);
+      saveCodePipelineHoverPreference(checked).catch(() =>
+        showStorageWarning('Failed to save hover preview setting. Please try again.')
+      );
       if (hoverDelayContainerElement) {
         hoverDelayContainerElement.classList.toggle('disabled', !checked);
       }
@@ -171,7 +177,9 @@ function setupEventListeners(): void {
     hoverDelaySelectElement.addEventListener('change', (e) => {
       const delayMs = parseInt((e.target as HTMLSelectElement).value, 10);
       if (!isNaN(delayMs)) {
-        saveCodePipelineHoverDelay(delayMs);
+        saveCodePipelineHoverDelay(delayMs).catch(() =>
+          showStorageWarning('Failed to save hover delay setting. Please try again.')
+        );
       }
     });
   }
@@ -183,6 +191,7 @@ function setupEventListeners(): void {
 
 async function loadAndRenderServices(): Promise<void> {
   showErrorState(errorStateElement, serviceListElement, false);
+  await updatePinningNote();
   const cachedServiceMap = await loadCachedServices();
   const storedFavorites = await loadUserFavorites();
   currentFavorites = storedFavorites === undefined ? [] : storedFavorites;
@@ -214,7 +223,6 @@ async function updatePinningNote(): Promise<void> {
 }
 
 function renderServices(): void {
-  updatePinningNote();
   const maxLimit = parseInt(maxServicesInputElement?.value || '10', 10);
   updateFavoritesBadge(favoritesBadgeElement, currentFavorites.length, maxLimit);
   renderServiceList(

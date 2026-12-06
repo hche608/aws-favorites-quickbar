@@ -5,7 +5,7 @@
  * - saveServicesToStorage saves to both localStorage and browser.storage
  * - loadServicesFromStorage returns undefined when no data (not empty array)
  * - loadServicesFromStorage returns service array when data exists
- * - loadServicesFromStorage throws on malformed JSON (not silent fallback)
+ * - loadServicesFromStorage returns undefined on malformed JSON or storage errors
  * - loadUserFavorites returns undefined when not initialized
  */
 
@@ -194,10 +194,19 @@ describe('Storage Utilities', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should throw when data is invalid JSON', () => {
+    it('should return undefined when data is invalid JSON', () => {
       localStorage.setItem('awsFavoritesQuickbar_services', 'invalid json {');
 
-      expect(() => loadServicesFromStorage()).toThrow();
+      expect(loadServicesFromStorage()).toBeUndefined();
+    });
+
+    it('should return undefined when localStorage.getItem throws', () => {
+      jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new Error('SecurityError');
+      });
+
+      expect(loadServicesFromStorage()).toBeUndefined();
+      jest.restoreAllMocks();
     });
 
     it('should return undefined when services property is missing', () => {

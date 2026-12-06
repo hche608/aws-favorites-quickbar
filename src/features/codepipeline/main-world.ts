@@ -14,8 +14,6 @@ interface CachedState {
 console.log('[AWS Quickbar] Main-world bridge initialized');
 
 const capturedPipelineStates = new Map<string, CachedState>();
-let lastCapturedHeaders: Record<string, string> | null = null;
-let lastCapturedEndpoint: string | null = null;
 let cachedCodePipelineClient: any = null;
 
 /**
@@ -92,12 +90,6 @@ XMLHttpRequest.prototype.send = function (body?: any): void {
   const isCodePipeline = url.includes('codepipeline') && url.includes('amazonaws.com');
 
   if (isCodePipeline) {
-    lastCapturedEndpoint = url;
-    const h = (this as any)._headers;
-    if (h && h['authorization'] && h['x-amz-security-token']) {
-      lastCapturedHeaders = h;
-    }
-
     let requestBodyName: string | null = null;
     if (typeof body === 'string') {
       try {
@@ -132,22 +124,9 @@ XMLHttpRequest.prototype.send = function (body?: any): void {
 const originalFetch = window.fetch;
 let capturedCredentials: any = null;
 
-try {
-  const saved = sessionStorage.getItem('__AWS_QUICKBAR_CREDS__');
-  if (saved) capturedCredentials = JSON.parse(saved);
-} catch {}
-
 window.fetch = async function (...args: Parameters<typeof fetch>): Promise<Response> {
   const request = args[0];
   const url = typeof request === 'string' ? request : (request && (request as Request).url) || '';
-
-  try {
-    if (url.includes('codepipeline') && url.includes('amazonaws.com')) {
-      lastCapturedEndpoint = url;
-    }
-  } catch {
-    // Ignore inspection errors
-  }
 
   const response = await originalFetch.apply(this, args);
 
@@ -157,7 +136,6 @@ window.fetch = async function (...args: Parameters<typeof fetch>): Promise<Respo
       clone
         .json()
         .then((data) => {
-          console.log('[AWS Quickbar] Captured TB credentials:', data ? Object.keys(data) : null);
           if (
             data &&
             (data.AccessKeyId ||
@@ -168,9 +146,6 @@ window.fetch = async function (...args: Parameters<typeof fetch>): Promise<Respo
               data.securityToken)
           ) {
             capturedCredentials = data;
-            try {
-              sessionStorage.setItem('__AWS_QUICKBAR_CREDS__', JSON.stringify(data));
-            } catch {}
           }
         })
         .catch(() => {});
@@ -198,7 +173,7 @@ window.fetch = async function (...args: Parameters<typeof fetch>): Promise<Respo
 
 // 3. Handle requests from the content script via window.postMessage (structured clone)
 window.addEventListener('message', async (event: MessageEvent) => {
-  if ((event.source && event.source !== window) || !event.data) return;
+  if (event.source !== window || !event.data) return;
   if (event.data.type !== 'AWS_FAVORITES_GET_PIPELINE_STATE') return;
 
   const { pipelineName, requestId, region } = event.data;
@@ -246,6 +221,12 @@ window.addEventListener('message', async (event: MessageEvent) => {
         return;
       }
     } catch (sigv4Error) {
+      if (
+        sigv4Error instanceof Error &&
+        /^AWS CodePipeline HTTP (401|403):/.test(sigv4Error.message)
+      ) {
+        capturedCredentials = null;
+      }
       console.warn('[AWS Quickbar] SigV4 API call failed:', sigv4Error);
     }
   }

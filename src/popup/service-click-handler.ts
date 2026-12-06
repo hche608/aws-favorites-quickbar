@@ -48,30 +48,6 @@ export function createServiceClickHandler(
       showStorageWarning(
         'Failed to save your selection. Please check your browser storage settings and try again.'
       );
-
-      // Retry after a delay
-      setTimeout(async () => {
-        try {
-          let currentFavorites = getCurrentFavorites();
-
-          if (isCurrentlySelected) {
-            await removeFavorite(serviceId);
-            currentFavorites = currentFavorites.filter(
-              (id) => id.toLowerCase() !== serviceId.toLowerCase()
-            );
-          } else {
-            await addFavorite(serviceId);
-            currentFavorites.push(serviceId);
-          }
-
-          setCurrentFavorites(currentFavorites);
-          setTimeout(() => onFavoritesChanged(), 0);
-          console.log('AWS Favorites Quickbar: Retry successful');
-        } catch (retryError) {
-          console.error('AWS Favorites Quickbar: Retry failed', retryError);
-          showStorageWarning('Storage operation failed. Your changes may not be saved.');
-        }
-      }, 1000);
     }
   };
 }

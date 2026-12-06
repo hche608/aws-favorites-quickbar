@@ -122,17 +122,21 @@ function handleMouseOver(event: MouseEvent): void {
   const { pipelineName, region } = parsed;
 
   const timer = setTimeout(async () => {
+    const current = activeState;
+    if (!current || current.element !== anchor) {
+      return;
+    }
     try {
       renderLoadingPopover(anchor, pipelineName);
       const summary = await fetchPipelineExecutionState(pipelineName, region);
 
-      // Verify user is still hovering this element or the popover before rendering
-      if (activeState && activeState.element === anchor) {
+      // Verify user is still hovering this exact hover session before rendering
+      if (activeState === current) {
         renderPipelinePopover(anchor, summary);
       }
     } catch (error) {
       console.warn('AWS Favorites Quickbar: Failed to load pipeline state', error);
-      if (activeState && activeState.element === anchor) {
+      if (activeState === current) {
         renderErrorPopover(
           anchor,
           pipelineName,
@@ -189,6 +193,7 @@ function handleKeyDown(event: KeyboardEvent): void {
 }
 
 function handleScroll(event: Event): void {
+  if (!activeState && !document.getElementById(POPOVER_ID)) return;
   const target = event.target;
   const popover = document.getElementById(POPOVER_ID);
   if (popover && target instanceof Node && popover.contains(target)) {
@@ -198,6 +203,7 @@ function handleScroll(event: Event): void {
 }
 
 function handleClick(event: MouseEvent): void {
+  if (!activeState && !document.getElementById(POPOVER_ID)) return;
   const target = event.target;
   const popover = document.getElementById(POPOVER_ID);
   if (popover && target instanceof Node && popover.contains(target)) {

@@ -23,25 +23,6 @@ export function clearPipelineCache(): void {
 }
 
 /**
- * Extracts anti-CSRF token embedded by the AWS Management Console.
- */
-export function getConsoleCsrfToken(): string | null {
-  if (typeof document === 'undefined') {
-    return null;
-  }
-  const meta = document.querySelector('meta[name="awsc-csrf-token"]');
-  if (meta) {
-    const content = meta.getAttribute('content');
-    if (content) return content;
-  }
-
-  // Fallback: search cookies for awsc-csrf-token
-  const cookies = document.cookie || '';
-  const match = cookies.match(/(?:^|;\s*)awsc-csrf-token=([^;]+)/);
-  return match ? decodeURIComponent(match[1]) : null;
-}
-
-/**
  * Resolves current AWS region from page metadata or location.
  */
 export function resolveCurrentRegion(defaultRegion = 'ap-southeast-2'): string {
@@ -93,7 +74,7 @@ export function requestFromMainWorld(
     }, timeoutMs);
 
     const listener = (event: MessageEvent) => {
-      if ((event.source && event.source !== window) || !event.data) return;
+      if (event.source !== window || !event.data) return;
       if (event.data.type !== 'AWS_FAVORITES_PIPELINE_STATE_RESULT') return;
       if (event.data.requestId !== requestId) return;
 

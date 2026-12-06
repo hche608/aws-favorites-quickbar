@@ -3,7 +3,6 @@ import {
   parsePipelineStateResponse,
   selectPrimaryAction,
   formatTimeAgo,
-  getConsoleCsrfToken,
   resolveCurrentRegion,
   fetchPipelineExecutionState,
   clearPipelineCache
@@ -227,21 +226,7 @@ describe('CodePipeline pipeline-service', () => {
     });
   });
 
-  describe('CSRF token and Region resolution', () => {
-    it('extracts CSRF token from meta tag if present', () => {
-      const meta = document.createElement('meta');
-      meta.name = 'awsc-csrf-token';
-      meta.content = 'test-csrf-token-123';
-      document.head.appendChild(meta);
-
-      expect(getConsoleCsrfToken()).toBe('test-csrf-token-123');
-    });
-
-    it('extracts CSRF token from cookie as fallback', () => {
-      document.cookie = 'awsc-csrf-token=cookie-csrf-456; other=123';
-      expect(getConsoleCsrfToken()).toBe('cookie-csrf-456');
-    });
-
+  describe('Region resolution', () => {
     it('resolves region from search parameter', () => {
       delete (window as any).location;
       window.location = new URL(
@@ -268,14 +253,16 @@ describe('CodePipeline pipeline-service', () => {
       const bridgeHandler = (event: MessageEvent) => {
         if (event.data?.type !== 'AWS_FAVORITES_GET_PIPELINE_STATE') return;
         dispatchCount++;
-        window.postMessage(
-          {
-            type: 'AWS_FAVORITES_PIPELINE_STATE_RESULT',
-            requestId: event.data.requestId,
-            success: true,
-            data: mockRaw
-          },
-          '*'
+        window.dispatchEvent(
+          new MessageEvent('message', {
+            source: window,
+            data: {
+              type: 'AWS_FAVORITES_PIPELINE_STATE_RESULT',
+              requestId: event.data.requestId,
+              success: true,
+              data: mockRaw
+            }
+          })
         );
       };
       window.addEventListener('message', bridgeHandler);
