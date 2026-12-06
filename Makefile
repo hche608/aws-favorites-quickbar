@@ -18,11 +18,11 @@ bundle-prod:
 	NODE_ENV=production npx tsx scripts/bundle.ts
 
 # Build for Chrome (production)
-build-chrome: clean
+build-chrome:
 	./scripts/build-chrome.sh
 
 # Build for Firefox (production)
-build-firefox: clean
+build-firefox:
 	./scripts/build-firefox.sh
 
 # Build for all browsers (production)
