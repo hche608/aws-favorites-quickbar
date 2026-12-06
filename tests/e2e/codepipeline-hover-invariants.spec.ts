@@ -56,16 +56,17 @@ test.describe('CodePipeline Hover Preview Invariants (Offline In-Browser E2E)', 
       }
     );
 
-    // Pre-seed credentials before page scripts run
-    await page.addInitScript(() => {
-      sessionStorage.setItem(
-        '__AWS_QUICKBAR_CREDS__',
-        JSON.stringify({
+    // Mock AWS Console credentials endpoint offline via page.route
+    await page.route('**/tb/creds*', (route) => {
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
           AccessKeyId: 'ASIAEXAMPLEMOCK',
           SecretAccessKey: 'mockSecretKey1234567890abcdef',
           SessionToken: 'mockSessionToken12345'
         })
-      );
+      });
     });
 
     // Mock CodePipeline SigV4 API calls offline via page.route
@@ -96,6 +97,8 @@ test.describe('CodePipeline Hover Preview Invariants (Offline In-Browser E2E)', 
     await page.goto(
       'https://ap-southeast-2.console.aws.amazon.com/codesuite/codepipeline/pipelines?region=ap-southeast-2'
     );
+
+    await page.evaluate(() => fetch('/tb/creds'));
 
     const pipelineLink = page.locator('#pipelineLink');
     await expect(pipelineLink).toBeVisible();

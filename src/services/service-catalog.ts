@@ -103,6 +103,22 @@ export function formatServiceName(id: string): string {
 let cachedCatalog: Service[] | null = null;
 
 /**
+ * Returns the AWS Console home path for a service ID, including versioned paths.
+ */
+export function getServiceHomePath(id: string): string {
+  if (id === 'route53' || id === 'connect') {
+    return `${id}/v2/home`;
+  }
+  if (id === 'sns') {
+    return `${id}/v3/home`;
+  }
+  if (id === 'cloudfront') {
+    return `${id}/v4/home`;
+  }
+  return `${id}/home`;
+}
+
+/**
  * Returns all 220+ AWS baseline services from the built-in icon repository.
  *
  * @returns Array of Service objects for all known AWS services
@@ -113,14 +129,7 @@ export function getCatalogServices(): Service[] {
   }
 
   cachedCatalog = Object.entries(DEFAULT_ICON_MAP).map(([id, iconUrl]) => {
-    let homePath = `${id}/home`;
-    if (id === 'route53' || id === 'connect') {
-      homePath = `${id}/v2/home`;
-    } else if (id === 'sns') {
-      homePath = `${id}/v3/home`;
-    } else if (id === 'cloudfront') {
-      homePath = `${id}/v4/home`;
-    }
+    const homePath = getServiceHomePath(id);
 
     return {
       id,

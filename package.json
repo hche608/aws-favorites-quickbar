@@ -16,7 +16,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:verbose": "vitest run --reporter=verbose",
-    "test:e2e": "make build-chrome && playwright test",
+    "test:e2e": "make build-all && playwright test",
     "test:e2e:login": "make build-chrome && tsx scripts/e2e-login.ts",
     "test:e2e:ui": "make build-chrome && playwright test --ui",
     "test:ui:offline": "make build-chrome && playwright test tests/e2e/*invariants.spec.ts",

@@ -61,6 +61,7 @@ export function renderServiceList(
       serviceListElement.innerHTML =
         '<div class="empty-state"><p>No services found matching your search.</p></div>';
     }
+    onRenderComplete?.();
     return;
   }
 

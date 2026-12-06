@@ -49,6 +49,10 @@ export async function executeCodePipelineApi(
   params: Record<string, any>,
   region = 'ap-southeast-2'
 ): Promise<any> {
+  if (!/^[a-z]{2}(-[a-z]+)+-\d+$/.test(region)) {
+    throw new Error(`Invalid AWS region: ${region}`);
+  }
+
   const accessKey = credentials.AccessKeyId || credentials.accessKeyId || '';
   const secretKey = credentials.SecretAccessKey || credentials.secretAccessKey || '';
   const sessionToken =

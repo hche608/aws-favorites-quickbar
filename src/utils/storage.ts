@@ -42,26 +42,29 @@ export function saveServicesToStorage(services: Service[]): void {
 /**
  * Loads services from localStorage.
  *
- * Returns undefined if no cached services exist (first visit or cleared storage).
+ * Returns undefined if no cached services exist, or if stored data cannot be read/parsed.
  * Returns the service array if cached data exists.
  *
- * @returns Array of services, or undefined if no cached data exists
- * @throws Error if stored data is malformed JSON
+ * @returns Array of services, or undefined if no valid cached data exists
  */
 export function loadServicesFromStorage(): Service[] | undefined {
-  const stored = localStorage.getItem('awsFavoritesQuickbar_services');
+  try {
+    const stored = localStorage.getItem('awsFavoritesQuickbar_services');
 
-  if (stored === null) {
+    if (stored === null) {
+      return undefined;
+    }
+
+    const data = JSON.parse(stored) as StorageDataWithTimestamp;
+
+    if (!data || !data.services || !Array.isArray(data.services)) {
+      return undefined;
+    }
+
+    return data.services;
+  } catch {
     return undefined;
   }
-
-  const data = JSON.parse(stored) as StorageDataWithTimestamp;
-
-  if (!data.services || !Array.isArray(data.services)) {
-    return undefined;
-  }
-
-  return data.services;
 }
 
 /**

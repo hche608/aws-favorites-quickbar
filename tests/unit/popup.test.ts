@@ -237,6 +237,19 @@ describe('Popup', () => {
 
       expect(saveVisualMode).toHaveBeenCalledWith('dark');
     });
+
+    it('should show storage warning when saving settings fails', async () => {
+      (saveMaxServices as jest.Mock).mockRejectedValueOnce(new Error('Quota exceeded'));
+      const maxInput = document.getElementById('maxServicesInput') as HTMLInputElement;
+      maxInput.value = '25';
+      maxInput.dispatchEvent(new Event('change'));
+
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(showStorageWarning).toHaveBeenCalledWith(
+        'Failed to save max services setting. Please try again.'
+      );
+    });
   });
 
   describe('search', () => {
@@ -270,7 +283,9 @@ describe('Popup', () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
     });
 
-    it('should filter services on search input', async () => {
+    it('should filter services on search input without re-reading storage.local', async () => {
+      (storage.local.get as jest.Mock).mockClear();
+
       const searchInput = document.getElementById('searchInput') as HTMLInputElement;
       searchInput.value = 's3';
       searchInput.dispatchEvent(new Event('input'));
@@ -279,6 +294,7 @@ describe('Popup', () => {
 
       expect(searchServices).toHaveBeenCalledWith('s3', expect.any(Array), expect.any(Array));
       expect(renderServiceList).toHaveBeenCalled();
+      expect(storage.local.get).not.toHaveBeenCalled();
     });
   });
 

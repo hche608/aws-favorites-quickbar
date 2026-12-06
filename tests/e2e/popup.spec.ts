@@ -113,6 +113,10 @@ test.describe('Popup UI & Interaction E2E Suite', () => {
     const page = await context.newPage();
     await page.goto(`chrome-extension://${extensionId}/popup.html`);
 
+    // Wait for async storage initialization and drag elements to render
+    await expect(page.locator('.service-item[data-service-id="lambda"]')).toBeVisible();
+    await expect(page.locator('.service-item[data-service-id="s3"]')).toBeVisible();
+
     // Trigger drag-and-drop: drag 'lambda' onto 's3'
     await page.evaluate(() => {
       const fromEl = document.querySelector('[data-service-id="lambda"]') as HTMLElement;
@@ -137,6 +141,7 @@ test.describe('Popup UI & Interaction E2E Suite', () => {
     // Reload popup and verify DOM order matches the new order
     await page.reload();
     const firstItem = page.locator('.service-item.selected').first();
+    await expect(firstItem).toBeVisible();
     const firstId = await firstItem.getAttribute('data-service-id');
     expect(firstId).toBe('lambda');
 

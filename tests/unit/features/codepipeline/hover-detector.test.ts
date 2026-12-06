@@ -270,5 +270,65 @@ describe('CodePipeline hover-detector', () => {
       vi.advanceTimersByTime(200);
       expect(document.getElementById('aws-favorites-codepipeline-popover')).toBeNull();
     });
+
+    it('ignores stale in-flight hover response when user hovers away and back onto same anchor', async () => {
+      vi.useFakeTimers();
+
+      let resolveFirst!: (val: any) => void;
+      const firstPromise = new Promise((r) => {
+        resolveFirst = r;
+      });
+      const secondPromise = Promise.resolve({
+        pipelineName: 'second-result',
+        status: 'Succeeded',
+        stages: []
+      });
+
+      const fetchSpy = vi
+        .spyOn(pipelineService, 'fetchPipelineExecutionState')
+        .mockReturnValueOnce(firstPromise as any)
+        .mockReturnValueOnce(secondPromise as any);
+
+      await initCodePipelineHover();
+      const anchor = document.createElement('a');
+      anchor.setAttribute('href', '/codesuite/codepipeline/pipelines/test-pipeline/view');
+      document.body.appendChild(anchor);
+
+      // First hover triggers in-flight fetch
+      anchor.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+      // User cancels hover (e.g. Escape) and immediately hovers back on same anchor
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      anchor.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      await vi.advanceTimersByTimeAsync(1000);
+      await Promise.resolve();
+
+      // Now resolve the stale first request with different data
+      resolveFirst({
+        pipelineName: 'stale-first-result',
+        status: 'Failed',
+        stages: []
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+
+      const popover = document.getElementById('aws-favorites-codepipeline-popover');
+      expect(popover).not.toBeNull();
+      expect(popover?.textContent).toContain('second-result');
+      expect(popover?.textContent).not.toContain('stale-first-result');
+    });
+
+    it('short-circuits handleScroll and handleClick when no hover or popover is active', async () => {
+      await initCodePipelineHover();
+      const getByIdSpy = vi.spyOn(document, 'getElementById');
+
+      window.dispatchEvent(new Event('scroll'));
+      document.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+      // Each handler checks POPOVER_ID once in the guard, and does not query a second time
+      expect(getByIdSpy).toHaveBeenCalledTimes(2);
+    });
   });
 });

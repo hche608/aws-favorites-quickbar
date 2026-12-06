@@ -62,6 +62,15 @@ test.describe('Quickbar Dynamic & Randomized Stress Testing', () => {
 
     expect(availableServiceIds.length).toBeGreaterThanOrEqual(3);
 
+    // Raise maxServices above default 10/15 so Round 3 renders all discovered services
+    const requiredMaxServices = Math.max(20, availableServiceIds.length);
+    const syncPage = await context.newPage();
+    await syncPage.goto(`chrome-extension://${extensionId}/popup.html`);
+    await syncPage.evaluate(async (max) => {
+      await chrome.storage.sync.set({ maxServices: max });
+    }, requiredMaxServices);
+    await syncPage.close();
+
     // 4. Run 3 distinct randomized test rounds to surface potential edge cases
     const testRounds = [
       { name: 'Random Subset (3 services)', count: 3 },
@@ -125,5 +134,13 @@ test.describe('Quickbar Dynamic & Randomized Stress Testing', () => {
     console.log(
       '📸 Saved screenshot of randomized quickbar to test-results/quickbar-randomized.png'
     );
+
+    // Restore default maxServices for subsequent tests
+    const restorePage = await context.newPage();
+    await restorePage.goto(`chrome-extension://${extensionId}/popup.html`);
+    await restorePage.evaluate(async () => {
+      await chrome.storage.sync.set({ maxServices: 10 });
+    });
+    await restorePage.close();
   });
 });

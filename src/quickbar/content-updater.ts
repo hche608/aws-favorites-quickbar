@@ -4,7 +4,7 @@
 
 import { Service } from '../types';
 import { resolveServiceIcon } from '../services/service-icons';
-import { formatServiceName } from '../services/service-catalog';
+import { formatServiceName, getServiceHomePath } from '../services/service-catalog';
 import { normalizeServiceId } from '../services/service-aliases';
 import { extractIconUrlsFromConsole } from '../services/icon-extractor';
 import { isValidIconUrl, updateServiceIcons } from '../services/icon-validator';
@@ -36,7 +36,7 @@ export function buildUserFavorites(
       id: id,
       name: displayName,
       iconUrl: resolveServiceIcon(id, null),
-      consoleUrl: `https://${region}.console.aws.amazon.com/${id}/home?region=${region}`,
+      consoleUrl: `https://${region}.console.aws.amazon.com/${getServiceHomePath(id)}?region=${region}`,
       source: 'user' as const
     };
   });

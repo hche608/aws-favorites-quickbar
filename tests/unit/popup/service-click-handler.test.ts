@@ -144,35 +144,7 @@ describe('service-click-handler', () => {
       );
     });
 
-    it('should retry operation after error with delay', async () => {
-      jest.useFakeTimers();
-
-      mockIsServiceSelected.mockReturnValue(false);
-      mockGetCurrentFavorites.mockReturnValue([]);
-      (storage.addFavorite as jest.Mock)
-        .mockRejectedValueOnce(new Error('Storage error'))
-        .mockResolvedValueOnce(['ec2']);
-
-      const handler = createServiceClickHandler(
-        mockIsServiceSelected,
-        mockGetCurrentFavorites,
-        mockSetCurrentFavorites,
-        mockOnFavoritesChanged
-      );
-
-      const event = new MouseEvent('click', { bubbles: true });
-      await handler(event, 'ec2');
-
-      // Fast-forward time
-      jest.advanceTimersByTime(1000);
-      await Promise.resolve();
-
-      expect(storage.addFavorite).toHaveBeenCalledTimes(2);
-
-      jest.useRealTimers();
-    });
-
-    it('should handle retry failure', async () => {
+    it('should not retry automatically in the background after a storage error', async () => {
       jest.useFakeTimers();
 
       mockIsServiceSelected.mockReturnValue(false);
@@ -189,41 +161,10 @@ describe('service-click-handler', () => {
       const event = new MouseEvent('click', { bubbles: true });
       await handler(event, 'ec2');
 
-      // Fast-forward time
-      jest.advanceTimersByTime(1000);
+      jest.advanceTimersByTime(1500);
       await Promise.resolve();
 
-      expect(uiState.showStorageWarning).toHaveBeenCalledWith(
-        'Storage operation failed. Your changes may not be saved.'
-      );
-
-      jest.useRealTimers();
-    });
-
-    it('should retry remove operation after error', async () => {
-      jest.useFakeTimers();
-
-      mockIsServiceSelected.mockReturnValue(true);
-      mockGetCurrentFavorites.mockReturnValue(['ec2']);
-      (storage.removeFavorite as jest.Mock)
-        .mockRejectedValueOnce(new Error('Storage error'))
-        .mockResolvedValueOnce([]);
-
-      const handler = createServiceClickHandler(
-        mockIsServiceSelected,
-        mockGetCurrentFavorites,
-        mockSetCurrentFavorites,
-        mockOnFavoritesChanged
-      );
-
-      const event = new MouseEvent('click', { bubbles: true });
-      await handler(event, 'ec2');
-
-      // Fast-forward time
-      jest.advanceTimersByTime(1000);
-      await Promise.resolve();
-
-      expect(storage.removeFavorite).toHaveBeenCalledTimes(2);
+      expect(storage.addFavorite).toHaveBeenCalledTimes(1);
 
       jest.useRealTimers();
     });
