@@ -66,6 +66,19 @@ jobs:
         run: |
           npm run version:bump -- ${{ steps.version.outputs.clean_version }}
 
+      - name: Assert Version Consistency
+        run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          MANIFEST_VERSION="$(node -p "require('./manifest.json').version")"
+          FIREFOX_VERSION="$(node -p "require('./manifest.firefox.json').version")"
+
+          echo "package.json=$PKG_VERSION manifest.json=$MANIFEST_VERSION manifest.firefox.json=$FIREFOX_VERSION"
+
+          if [ "$PKG_VERSION" != "$MANIFEST_VERSION" ] || [ "$PKG_VERSION" != "$FIREFOX_VERSION" ]; then
+            echo "::error::Version mismatch between package.json, manifest.json and manifest.firefox.json"
+            exit 1
+          fi
+
       - name: Run Quality Gate & Tests
         run: |
           npm run check:all
@@ -91,7 +104,7 @@ jobs:
             --title "chore(release): bump version to ${{ steps.version.outputs.tag }}" \
             --body "Automated version bump for release ${{ steps.version.outputs.tag }}." \
             --base main \
-            --head "$BRANCH" || true
+            --head "$BRANCH"
 
       - name: Build Extension Packages
         run: |

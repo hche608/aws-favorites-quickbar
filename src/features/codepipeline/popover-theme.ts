@@ -5,7 +5,9 @@ import type { PipelineStatus } from './types';
  * whether the color is dark (brightness < 128). Returns null if color cannot be parsed.
  */
 export function isColorDark(colorStr: string): boolean | null {
-  if (!colorStr) return null;
+  if (!colorStr) {
+    return null;
+  }
   const str = colorStr.trim().toLowerCase();
 
   // Handle rgb / rgba
@@ -48,18 +50,28 @@ export function isColorDark(colorStr: string): boolean | null {
  * polaris classes, CSS custom properties, DOM background luminance, and prefers-color-scheme.
  */
 export function isDarkMode(override?: 'light' | 'dark' | 'auto'): boolean {
-  if (override === 'dark') return true;
-  if (override === 'light') return false;
+  if (override === 'dark') {
+    return true;
+  }
+  if (override === 'light') {
+    return false;
+  }
 
-  if (typeof document === 'undefined') return false;
+  if (typeof document === 'undefined') {
+    return false;
+  }
 
   // 1. Check AWS Console visual mode cookie (awsc-color-theme)
   try {
     const cookieMatch = document.cookie.match(/(?:^|;\s*)awsc-color-theme=([^;]+)/);
     if (cookieMatch) {
       const mode = decodeURIComponent(cookieMatch[1]).toLowerCase();
-      if (mode === 'dark') return true;
-      if (mode === 'light') return false;
+      if (mode === 'dark') {
+        return true;
+      }
+      if (mode === 'light') {
+        return false;
+      }
     }
   } catch (_error) {
     // Ignore cookie read error
@@ -89,7 +101,9 @@ export function isDarkMode(override?: 'light' | 'dark' | 'auto'): boolean {
       rootStyle.getPropertyValue('--color-background-container-content');
     if (layoutBg) {
       const dark = isColorDark(layoutBg);
-      if (dark !== null) return dark;
+      if (dark !== null) {
+        return dark;
+      }
     }
   } catch (_error) {
     // Ignore fallback
@@ -103,7 +117,9 @@ export function isDarkMode(override?: 'light' | 'dark' | 'auto'): boolean {
       if (el) {
         const bg = window.getComputedStyle(el).backgroundColor;
         const dark = isColorDark(bg);
-        if (dark !== null) return dark;
+        if (dark !== null) {
+          return dark;
+        }
       }
     }
   } catch (_error) {

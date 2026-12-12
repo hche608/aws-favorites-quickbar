@@ -78,7 +78,7 @@ export async function executeCodePipelineApi(
   const payloadHash = await sha256Hex(payload);
 
   let canonicalHeaders =
-    `content-type:application/x-amz-json-1.1\n` + `host:${host}\n` + `x-amz-date:${amzDate}\n`;
+    'content-type:application/x-amz-json-1.1\n' + `host:${host}\n` + `x-amz-date:${amzDate}\n`;
   let signedHeaders = 'content-type;host;x-amz-date';
 
   if (sessionToken) {
@@ -86,7 +86,7 @@ export async function executeCodePipelineApi(
     signedHeaders += ';x-amz-security-token';
   }
 
-  canonicalHeaders += `x-amz-target:${target}\n` + `x-amz-user-agent:aws-sdk-js/2.1693.0 promise\n`;
+  canonicalHeaders += `x-amz-target:${target}\n` + 'x-amz-user-agent:aws-sdk-js/2.1693.0 promise\n';
   signedHeaders += ';x-amz-target;x-amz-user-agent';
 
   const canonicalRequest = `POST\n/\n\n${canonicalHeaders}\n${signedHeaders}\n${payloadHash}`;

@@ -26,47 +26,28 @@ describe('Build Validation Properties', () => {
         return;
       }
 
-      // Check if dist directory exists
-      if (!fs.existsSync('dist')) {
-        // Build hasn't been run yet, skip this test
-        console.log('Skipping: dist directory does not exist. Run build first.');
-        expect(true).toBe(true);
-        return;
-      }
+      const requiredFiles = ['manifest.json', 'content.js', 'popup.js', 'main-world.js'];
 
-      // With bundling, we expect bundled entry point files instead of individual files
-      const expectedBundledFiles = ['dist/content.js', 'dist/popup.js'];
-
-      expectedBundledFiles.forEach((bundledFile) => {
-        const exists = fs.existsSync(bundledFile);
-        if (!exists) {
-          console.log(`Missing bundled file: ${bundledFile}`);
+      for (const browser of ['chrome', 'firefox']) {
+        for (const file of requiredFiles) {
+          const filePath = `dist/${browser}/${file}`;
+          expect(fs.existsSync(filePath), `Missing ${filePath}`).toBe(true);
+          expect(fs.statSync(filePath).size, `Empty ${filePath}`).toBeGreaterThan(0);
         }
-        expect(exists).toBe(true);
-      });
+      }
     });
 
-    it('should bundle all source files into entry points', () => {
-      // Check if bundled files exist (they're created during build process)
-      const bundledFiles = ['dist/content.js', 'dist/popup.js'];
+    it('should bundle every entry point into a non-trivial IIFE', () => {
+      const bundleNames = ['content.js', 'popup.js', 'main-world.js'];
 
-      bundledFiles.forEach((file) => {
-        if (!fs.existsSync(file)) {
-          console.log(`Skipping: ${file} does not exist. Run build first.`);
-          expect(true).toBe(true);
-          return;
+      for (const browser of ['chrome', 'firefox']) {
+        for (const name of bundleNames) {
+          const bundle = fs.readFileSync(`dist/${browser}/${name}`, 'utf8');
+
+          expect(bundle.length).toBeGreaterThan(1000);
+          expect(bundle).toMatch(/^("use strict"|'use strict'|\(\s*\(\)\s*=>\s*{)/);
         }
-
-        // Verify that bundled files contain code
-        const bundle = fs.readFileSync(file, 'utf8');
-
-        // Check that bundles are not empty and contain actual code
-        expect(bundle.length).toBeGreaterThan(1000);
-
-        // Verify bundles are IIFE format (wrapped in closure)
-        // Bundled code should start with "use strict" or an IIFE pattern
-        expect(bundle).toMatch(/^("use strict"|'use strict'|\(\s*\(\)\s*=>\s*{)/);
-      });
+      }
     });
   });
 
@@ -162,12 +143,6 @@ describe('Build Validation Properties', () => {
    */
   describe('Property 2: Source map generation', () => {
     it('should generate source maps for all compiled JavaScript files', () => {
-      if (!fs.existsSync('dist')) {
-        console.log('Skipping: dist directory does not exist. Run build first.');
-        expect(true).toBe(true);
-        return;
-      }
-
       // Get all JavaScript files in dist directory (excluding browser-specific subdirs and node_modules)
       const jsFiles = getAllJavaScriptFiles('dist').filter((file) => {
         // Exclude files in chrome/firefox subdirectories (old build artifacts)
@@ -199,12 +174,6 @@ describe('Build Validation Properties', () => {
     });
 
     it('should generate source maps with correct naming convention', () => {
-      if (!fs.existsSync('dist')) {
-        console.log('Skipping: dist directory does not exist. Run build first.');
-        expect(true).toBe(true);
-        return;
-      }
-
       const jsFiles = getAllJavaScriptFiles('dist').filter((file) => {
         return (
           !file.includes('dist/chrome/') &&
@@ -383,12 +352,6 @@ describe('Property 3: Build completeness', () => {
   it('should include all required file types in Chrome build', () => {
     const chromeDist = 'dist/chrome';
 
-    if (!fs.existsSync(chromeDist)) {
-      console.log('Skipping: Chrome build directory does not exist. Run make build-chrome first.');
-      expect(true).toBe(true);
-      return;
-    }
-
     // Check for required file types
     const requiredFileTypes = {
       JavaScript: '.js',
@@ -424,14 +387,6 @@ describe('Property 3: Build completeness', () => {
 
   it('should include all required file types in Firefox build', () => {
     const firefoxDist = 'dist/firefox';
-
-    if (!fs.existsSync(firefoxDist)) {
-      console.log(
-        'Skipping: Firefox build directory does not exist. Run make build-firefox first.'
-      );
-      expect(true).toBe(true);
-      return;
-    }
 
     // Check for required file types
     const requiredFileTypes = {
