@@ -107,7 +107,7 @@ aws-favorites-quickbar/
 │   ├── quickbar/         # Quickbar modules (CSS extraction, DOM building, injection)
 │   └── popup/            # Popup modules (storage, search, UI state, drag-drop)
 ├── tests/                # Test suite
-│   ├── unit/             # Unit tests (Vitest, 49 test files, 550 tests)
+│   ├── unit/             # Unit + integration tests (Vitest, 49 test files, 550 tests total)
 │   │   └── features/codepipeline/ # CodePipeline parser & feature unit tests
 │   ├── integration/      # Integration workflow tests (Vitest)
 │   ├── e2e/              # Browser E2E & visual regression tests (Playwright, 16 specs, 38 tests)

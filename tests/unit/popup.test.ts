@@ -67,6 +67,7 @@ import {
 } from '../../src/popup/storage';
 import { showErrorState, showStorageWarning, updateEmptyState } from '../../src/popup/ui-state';
 import { renderServiceList } from '../../src/popup/service-list-renderer';
+import { createServiceClickHandler } from '../../src/popup/service-click-handler';
 import { searchServices } from '../../src/popup/search';
 import { storage } from '../../src/browser-api';
 import { Service } from '../../src/types';
@@ -308,6 +309,26 @@ describe('Popup', () => {
       (loadMaxServices as Mock).mockResolvedValue(10);
       (loadVisualMode as Mock).mockResolvedValue('light');
 
+      let updateFavorites: (favorites: string[]) => void = () => {};
+      let rerender = () => {};
+      (createServiceClickHandler as Mock).mockImplementation(
+        (
+          _isSelected: unknown,
+          _getFavorites: unknown,
+          onFavoritesChanged: (favorites: string[]) => void,
+          onRenderComplete: () => void
+        ) => {
+          updateFavorites = onFavoritesChanged;
+          rerender = onRenderComplete;
+          return vi.fn();
+        }
+      );
+      (renderServiceList as Mock).mockImplementation(
+        (_element, _services, _favorites, _query, _click, onComplete) => {
+          onComplete?.();
+        }
+      );
+
       vi.resetModules();
       await import('../../src/popup');
 
@@ -316,6 +337,12 @@ describe('Popup', () => {
 
       const note = document.getElementById('pinningNote')!;
       expect(note.style.display).toBe('block');
+
+      updateFavorites([]);
+      rerender();
+
+      expect(note.style.display).toBe('none');
+      expect(updateEmptyState).toHaveBeenLastCalledWith(expect.anything(), [], '');
     });
 
     it('should hide pinning note and show empty state when there are no favorites', async () => {

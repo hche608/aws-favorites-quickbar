@@ -46,6 +46,7 @@ let clearSearchBtnElement: HTMLElement | null;
 let codePipelineHoverInputElement: HTMLInputElement | null;
 let hoverDelaySelectElement: HTMLSelectElement | null;
 let hoverDelayContainerElement: HTMLElement | null;
+let lastInjectionStatus: string | undefined;
 
 /**
  * Initializes the popup UI
@@ -242,8 +243,16 @@ async function updatePinningNote(): Promise<void> {
     return;
   }
   const result = await storage.local.get(['injectionStatus']);
+  lastInjectionStatus = result.injectionStatus;
+  syncPinningNote();
+}
+
+function syncPinningNote(): void {
+  if (!pinningNoteElement) {
+    return;
+  }
   pinningNoteElement.style.display =
-    result.injectionStatus === 'success' || currentFavorites.length === 0 ? 'none' : 'block';
+    lastInjectionStatus === 'success' || currentFavorites.length === 0 ? 'none' : 'block';
 }
 
 function renderServices(): void {
@@ -259,6 +268,7 @@ function renderServices(): void {
       updateEmptyState(emptyStateElement, currentFavorites, searchInputElement.value);
     }
   );
+  syncPinningNote();
 }
 
 function handleSearch(event: Event): void {

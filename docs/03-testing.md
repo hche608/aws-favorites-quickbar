@@ -36,7 +36,7 @@ Quality engineering in this project is built upon a strict multi-tier testing py
                     │     E2E Browser Tests  │  38 Tests / 16 Specs
                     │   (Playwright + AWS)   │  Offline Invariants + Live Console
                     ├────────────────────────┤
-                    │    Integration Tests   │  7 Test Suites
+                    │    Integration Tests   │  9 Test Suites
                     │   (Vitest + DOM Mocks) │  Content/Popup Cross-Module Coordination
                     ├────────────────────────┤
                     │ Unit & Property Tests  │  49 Test Suites / 550 Tests
@@ -210,7 +210,7 @@ npm run security-check
                     │     E2E 浏览器测试      │  38 Tests / 16 Specs
                     │   (Playwright + AWS)   │  离线不变量 + 真实控制台环境
                     ├────────────────────────┤
-                    │       集成测试         │  7 Test Suites
+                    │       集成测试         │  9 Test Suites
                     │   (Vitest + DOM Mocks) │  Content/Popup 跨模块协调
                     ├────────────────────────┤
                     │  单元与基于属性测试   │  49 Test Suites / 550 Tests
