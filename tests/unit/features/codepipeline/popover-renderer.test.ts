@@ -136,6 +136,20 @@ describe('CodePipeline popover-renderer', () => {
       expect(popover.querySelectorAll('.flow-arrow').length).toBe(2);
     });
 
+    it('escapes the executionId before rendering it', () => {
+      const summary: PipelineExecutionSummary = {
+        pipelineName: 'xss-pipeline',
+        status: 'InProgress',
+        executionId: '<img src=x onerror=alert(1)>',
+        stages: []
+      };
+
+      const popover = renderPipelinePopover(targetElement, summary);
+
+      expect(popover.querySelector('img')).toBeNull();
+      expect(popover.textContent).toContain('<img src');
+    });
+
     it('positions the popover above if near bottom of viewport', () => {
       const bottomTarget = document.createElement('div');
       // Near bottom of 800px window

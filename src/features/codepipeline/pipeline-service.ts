@@ -29,7 +29,9 @@ export function resolveCurrentRegion(defaultRegion = 'ap-southeast-2'): string {
   if (typeof window !== 'undefined' && window.location) {
     const searchParams = new URLSearchParams(window.location.search);
     const regionParam = searchParams.get('region');
-    if (regionParam) return regionParam;
+    if (regionParam) {
+      return regionParam;
+    }
 
     const hostMatch = window.location.hostname.match(/^([a-z0-9-]+)\.console\.aws\.amazon\.com/);
     if (hostMatch && hostMatch[1] && !hostMatch[1].startsWith('console')) {
@@ -41,7 +43,9 @@ export function resolveCurrentRegion(defaultRegion = 'ap-southeast-2'): string {
     const meta = document.querySelector('meta[name="awsc-mezz-region"]');
     if (meta) {
       const content = meta.getAttribute('content');
-      if (content) return content;
+      if (content) {
+        return content;
+      }
     }
   }
 
@@ -74,9 +78,15 @@ export function requestFromMainWorld(
     }, timeoutMs);
 
     const listener = (event: MessageEvent) => {
-      if (event.source !== window || !event.data) return;
-      if (event.data.type !== 'AWS_FAVORITES_PIPELINE_STATE_RESULT') return;
-      if (event.data.requestId !== requestId) return;
+      if (event.source !== window || !event.data) {
+        return;
+      }
+      if (event.data.type !== 'AWS_FAVORITES_PIPELINE_STATE_RESULT') {
+        return;
+      }
+      if (event.data.requestId !== requestId) {
+        return;
+      }
 
       clearTimeout(timer);
       cleanup();
@@ -95,7 +105,7 @@ export function requestFromMainWorld(
         requestId,
         region
       },
-      '*'
+      window.location.origin
     );
   });
 }

@@ -187,7 +187,7 @@ export function renderPipelinePopover(
   popover.id = POPOVER_ID;
 
   const executionText = summary.executionId
-    ? `Execution: ${summary.executionId.slice(0, 8)}...`
+    ? `Execution: ${escapeHtml(summary.executionId.slice(0, 8))}...`
     : '';
 
   // Determine stage to auto-focus (first failed stage, or in-progress stage)
@@ -223,7 +223,7 @@ export function renderPipelinePopover(
           ${
             stage.progressSummaryText
               ? `<div class="stage-progress-summary" title="${escapeHtml(stage.progressSummaryText)}">${escapeHtml(stage.progressSummaryText)}</div>`
-              : `<div class="stage-progress-summary" style="opacity:0;">-</div>`
+              : '<div class="stage-progress-summary" style="opacity:0;">-</div>'
           }
         </div>
         ${!isLast ? `<div class="flow-arrow">${ARROW_ICON}</div>` : ''}
