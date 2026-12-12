@@ -8,6 +8,7 @@
 
 import { Service } from '../types';
 import { getUnifiedSearchPool, getCatalogServices } from '../services/service-catalog';
+import { normalizeServiceId } from '../services/service-aliases';
 
 /**
  * Filters services based on a search query.
@@ -53,19 +54,19 @@ export function ensureFavoritesInList(
   favoriteIds: string[],
   catalogServices?: Service[]
 ): Service[] {
-  const existingMap = new Map(baseServices.map((s) => [s.id.toLowerCase(), s]));
+  const existingMap = new Map(baseServices.map((s) => [normalizeServiceId(s.id), s]));
   const pool = catalogServices || getCatalogServices();
-  const catalogMap = new Map(pool.map((s) => [s.id.toLowerCase(), s]));
+  const catalogMap = new Map(pool.map((s) => [normalizeServiceId(s.id), s]));
   const result = [...baseServices];
 
   for (const favId of favoriteIds) {
-    const lowerId = favId.toLowerCase();
-    if (!existingMap.has(lowerId)) {
-      const catalogItem = catalogMap.get(lowerId);
+    const canonicalId = normalizeServiceId(favId);
+    if (!existingMap.has(canonicalId)) {
+      const catalogItem = catalogMap.get(canonicalId);
       if (catalogItem) {
         const synthesized: Service = { ...catalogItem, source: 'user' };
         result.push(synthesized);
-        existingMap.set(lowerId, synthesized);
+        existingMap.set(canonicalId, synthesized);
       }
     }
   }

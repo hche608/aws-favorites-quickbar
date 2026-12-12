@@ -29,7 +29,11 @@ export function buildUserFavorites(
     const canonical = normalizeServiceId(id);
     const existing = availableServices[id.toLowerCase()] || availableServices[canonical];
     if (existing) {
-      return { ...existing, source: 'user' as const };
+      return {
+        ...existing,
+        iconUrl: existing.iconUrl ?? resolveServiceIcon(id, null),
+        source: 'user' as const
+      };
     }
     const displayName = formatServiceName(id);
     return {

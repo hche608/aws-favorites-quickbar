@@ -44,7 +44,7 @@ describe('CSS Extractor', () => {
       quickbar.appendChild(li);
       document.body.appendChild(quickbar);
 
-      const result = extractAWSFavoriteClasses();
+      const result = extractAWSFavoriteClasses(document);
 
       expect(result).not.toBeNull();
       expect(result?.li).toBe('globalNav-1283');
@@ -81,7 +81,7 @@ describe('CSS Extractor', () => {
     });
 
     it('should return null when quickbar is not found', () => {
-      const result = extractAWSFavoriteClasses();
+      const result = extractAWSFavoriteClasses(document);
       expect(result).toBeNull();
     });
 
@@ -90,7 +90,7 @@ describe('CSS Extractor', () => {
       quickbar.setAttribute('data-rbd-droppable-id', 'global-nav-favorites-bar-list-edit-mode');
       document.body.appendChild(quickbar);
 
-      const result = extractAWSFavoriteClasses();
+      const result = extractAWSFavoriteClasses(document);
       expect(result).toBeNull();
     });
 
@@ -104,7 +104,7 @@ describe('CSS Extractor', () => {
 
       document.body.appendChild(quickbar);
 
-      const result = extractAWSFavoriteClasses();
+      const result = extractAWSFavoriteClasses(document);
       expect(result).toBeNull();
     });
 
@@ -123,7 +123,7 @@ describe('CSS Extractor', () => {
       quickbar.appendChild(li);
       document.body.appendChild(quickbar);
 
-      const result = extractAWSFavoriteClasses();
+      const result = extractAWSFavoriteClasses(document);
       expect(result).toBeNull();
     });
 
@@ -137,7 +137,7 @@ describe('CSS Extractor', () => {
       quickbar.appendChild(li);
       document.body.appendChild(quickbar);
 
-      const result = extractAWSFavoriteClasses();
+      const result = extractAWSFavoriteClasses(document);
       expect(result).toBeNull();
     });
 
@@ -158,7 +158,7 @@ describe('CSS Extractor', () => {
       quickbar.appendChild(li);
       document.body.appendChild(quickbar);
 
-      const result = extractAWSFavoriteClasses();
+      const result = extractAWSFavoriteClasses(document);
       expect(result).toBeNull();
     });
   });

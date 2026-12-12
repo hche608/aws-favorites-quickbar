@@ -15,6 +15,7 @@ import {
   createDropHandler
 } from './drag-drop';
 import { saveFavoriteOrder } from './storage';
+import { normalizeServiceId } from '../services/service-aliases';
 import { showStorageWarning } from './ui-state';
 
 /**
@@ -25,7 +26,7 @@ import { showStorageWarning } from './ui-state';
  * @returns true if the service is in the favorites list
  */
 export function isServiceSelected(serviceId: string, currentFavorites: string[]): boolean {
-  return currentFavorites.some((id) => id.toLowerCase() === serviceId.toLowerCase());
+  return currentFavorites.some((id) => normalizeServiceId(id) === normalizeServiceId(serviceId));
 }
 
 /**

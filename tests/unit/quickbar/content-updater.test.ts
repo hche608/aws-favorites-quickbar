@@ -14,7 +14,7 @@ vi.mock('../../../src/quickbar/injector', () => ({
   injectServices: vi.fn().mockResolvedValue(true)
 }));
 
-import { updateIconsInBackground } from '../../../src/quickbar/content-updater';
+import { buildUserFavorites, updateIconsInBackground } from '../../../src/quickbar/content-updater';
 import { extractIconUrlsFromConsole } from '../../../src/services/icon-extractor';
 import { saveServicesToStorage } from '../../../src/utils/storage';
 import { injectServices } from '../../../src/quickbar/injector';
@@ -24,6 +24,21 @@ describe('updateIconsInBackground', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     (injectServices as Mock).mockResolvedValue(true);
+  });
+
+  it('backfills a default icon for cached favorites with a null iconUrl', () => {
+    const cached: Service = {
+      id: 'dynamodb',
+      name: 'DynamoDB',
+      iconUrl: null,
+      consoleUrl: 'https://console.aws.amazon.com/dynamodb/home',
+      source: 'recent'
+    };
+
+    const favorites = buildUserFavorites(['dynamodb'], { dynamodb: cached }, 'us-east-1');
+
+    expect(favorites).toHaveLength(1);
+    expect(favorites[0].iconUrl).not.toBeNull();
   });
 
   it('does not write storage or re-inject when icon URLs are unchanged', async () => {

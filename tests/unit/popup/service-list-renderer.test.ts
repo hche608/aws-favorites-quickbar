@@ -105,6 +105,10 @@ describe('service-list-renderer', () => {
       expect(result).toBe(true);
     });
 
+    it('should treat canonical aliases as the same favorite', () => {
+      expect(isServiceSelected('dynamodbv2', ['dynamodb'])).toBe(true);
+    });
+
     it('should handle empty favorites array', () => {
       const result = isServiceSelected('ec2', []);
       expect(result).toBe(false);

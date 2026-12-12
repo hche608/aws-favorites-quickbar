@@ -13,9 +13,7 @@ import { AWSFavoriteClasses } from '../types';
  * @param root - The quickbar element, or the document to search from
  * @returns Object containing CSS class names, or null if no native favorites found
  */
-export function extractAWSFavoriteClasses(
-  root: HTMLElement | Document = document
-): AWSFavoriteClasses | null {
+export function extractAWSFavoriteClasses(root: HTMLElement | Document): AWSFavoriteClasses | null {
   const quickbar =
     root === document
       ? document.querySelector(
