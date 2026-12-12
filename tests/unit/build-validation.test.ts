@@ -210,6 +210,18 @@ describe('Build Validation Properties', () => {
 });
 
 /**
+ * Manifest host permissions must stay limited to the AWS console origin.
+ */
+describe('Manifest host permissions', () => {
+  it('should request only the AWS console host', () => {
+    for (const manifestPath of ['manifest.json', 'manifest.firefox.json']) {
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      expect(manifest.host_permissions).toEqual(['https://*.console.aws.amazon.com/*']);
+    }
+  });
+});
+
+/**
  * Feature: typescript-migration, Property 5: Public API documentation
  * Validates: Requirements 14.8
  *

@@ -179,11 +179,10 @@ Supports both **Google Chrome (Chromium)** and **Mozilla Firefox (Gecko)**:
 - **Strict Host Permissions**:
   ```json
   "host_permissions": [
-    "https://*.console.aws.amazon.com/*",
-    "https://*.amazonaws.com/*"
+    "https://*.console.aws.amazon.com/*"
   ]
   ```
-  Restricted to AWS Console domains plus AWS service API endpoints (the latter required only for the client-side CodePipeline SigV4 `GetPipelineState` calls described in §5.5).
+  Restricted to AWS Console domains. Client-side CodePipeline SigV4 calls (§5.5) rely on the AWS endpoint's CORS policy rather than an extension host permission.
 - **Minimal Extension Permissions**: Requests only `storage`. No `tabs` permission is needed — cross-tab synchronization runs entirely through `storage.onChanged` (see §5.6) — keeping the extension fully compliant with Chrome Web Store and Mozilla AMO security guidelines.
 
 ---
@@ -362,9 +361,8 @@ Supports both **Google Chrome (Chromium)** and **Mozilla Firefox (Gecko)**:
 - **严格的主机权限限定**：
   ```json
   "host_permissions": [
-    "https://*.console.aws.amazon.com/*",
-    "https://*.amazonaws.com/*"
+    "https://*.console.aws.amazon.com/*"
   ]
   ```
-  限定在 AWS 控制台域名，以及 AWS 服务 API 端点（后者仅用于 §5.5 所述的客户端 CodePipeline SigV4 `GetPipelineState` 调用）。
+  限定在 AWS 控制台域名。客户端 CodePipeline SigV4 调用（§5.5）依赖 AWS 端点的 CORS 策略，而不是扩展的主机权限。
 - **最小化扩展权限**：仅申请 `storage` 权限。无需 `tabs` 权限——跨标签页同步完全通过 `storage.onChanged` 实现（见 §5.6）——完全符合 Chrome Web Store 与 Mozilla AMO 的安全上架审计标准。
