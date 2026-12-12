@@ -51,7 +51,7 @@ jobs:
       - run: npm ci
       - run: npm run build:all
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/e2e/*invariants.spec.ts
+      - run: xvfb-run --auto-servernum npx playwright test tests/e2e/*invariants.spec.ts
 
   security:
     name: Security Audit
