@@ -180,9 +180,9 @@ describe('icon-extractor', () => {
     it('should handle DOM query errors gracefully', async () => {
       // Mock querySelectorAll to throw an error
       const originalQuerySelectorAll = document.querySelectorAll;
-      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-      document.querySelectorAll = jest.fn(() => {
+      document.querySelectorAll = vi.fn(() => {
         throw new Error('DOM error');
       });
 

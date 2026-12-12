@@ -31,8 +31,13 @@ describe('Build Validation Properties', () => {
       for (const browser of ['chrome', 'firefox']) {
         for (const file of requiredFiles) {
           const filePath = `dist/${browser}/${file}`;
-          expect(fs.existsSync(filePath), `Missing ${filePath}`).toBe(true);
-          expect(fs.statSync(filePath).size, `Empty ${filePath}`).toBeGreaterThan(0);
+          expect(fs.existsSync(filePath), `Missing ${filePath}; run npm run build:all first`).toBe(
+            true
+          );
+          expect(
+            fs.statSync(filePath).size,
+            `Empty ${filePath}; run npm run build:all first`
+          ).toBeGreaterThan(0);
         }
       }
     });
@@ -42,7 +47,9 @@ describe('Build Validation Properties', () => {
 
       for (const browser of ['chrome', 'firefox']) {
         for (const name of bundleNames) {
-          const bundle = fs.readFileSync(`dist/${browser}/${name}`, 'utf8');
+          const file = `dist/${browser}/${name}`;
+          expect(fs.existsSync(file), `Missing ${file}; run npm run build:all first`).toBe(true);
+          const bundle = fs.readFileSync(file, 'utf8');
 
           expect(bundle.length).toBeGreaterThan(1000);
           expect(bundle).toMatch(/^("use strict"|'use strict'|\(\s*\(\)\s*=>\s*{)/);
@@ -68,9 +75,9 @@ describe('Build Validation Properties', () => {
         return;
       }
 
-      const violations = [];
+      const violations: Array<{ file: string; lines: number }> = [];
 
-      srcFiles.forEach((srcFile) => {
+      srcFiles.forEach((srcFile: string) => {
         // Skip .d.ts declaration files as they're auto-generated
         if (srcFile.endsWith('.d.ts')) {
           return;
@@ -218,9 +225,9 @@ describe('Property 5: Public API documentation', () => {
       return;
     }
 
-    const violations = [];
+    const violations: Array<{ file: string; line: number; function: string }> = [];
 
-    srcFiles.forEach((srcFile) => {
+    srcFiles.forEach((srcFile: string) => {
       // Skip .d.ts declaration files and types.ts (interface definitions)
       if (srcFile.endsWith('.d.ts') || srcFile.endsWith('types.ts')) {
         return;
@@ -302,9 +309,9 @@ describe('Property 5: Public API documentation', () => {
       return;
     }
 
-    const warnings = [];
+    const warnings: Array<{ file: string; description: string }> = [];
 
-    srcFiles.forEach((srcFile) => {
+    srcFiles.forEach((srcFile: string) => {
       if (srcFile.endsWith('.d.ts') || srcFile.endsWith('types.ts')) {
         return;
       }
@@ -477,8 +484,8 @@ describe('Property 3: Build completeness', () => {
 /**
  * Helper function to recursively get all TypeScript files in a directory
  */
-function getAllTypeScriptFiles(dir) {
-  const files = [];
+function getAllTypeScriptFiles(dir: string): string[] {
+  const files: string[] = [];
 
   if (!fs.existsSync(dir)) {
     return files;
@@ -502,8 +509,8 @@ function getAllTypeScriptFiles(dir) {
 /**
  * Helper function to recursively get all JavaScript files in a directory
  */
-function getAllJavaScriptFiles(dir) {
-  const files = [];
+function getAllJavaScriptFiles(dir: string): string[] {
+  const files: string[] = [];
 
   if (!fs.existsSync(dir)) {
     return files;
@@ -527,7 +534,7 @@ function getAllJavaScriptFiles(dir) {
 /**
  * Helper function to check if a directory contains any file with a specific extension
  */
-function hasFileWithExtension(dir, extension) {
+function hasFileWithExtension(dir: string, extension: string): boolean {
   if (!fs.existsSync(dir)) {
     return false;
   }

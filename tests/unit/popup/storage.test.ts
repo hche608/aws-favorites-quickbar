@@ -11,6 +11,7 @@ import { setupChromeMocks, setupFirefoxMocks, clearAllBrowserMocks } from '../..
 import {
   loadUserFavorites,
   saveUserFavorites,
+  saveFavoriteOrder,
   addFavorite,
   removeFavorite,
   loadCachedServices,
@@ -49,7 +50,7 @@ describe('Popup Storage', () => {
     });
 
     it('should throw error when storage fails', async () => {
-      (browser.storage.sync.get as jest.Mock).mockRejectedValueOnce(new Error('Storage error'));
+      (browser.storage.sync.get as Mock).mockRejectedValueOnce(new Error('Storage error'));
 
       await expect(loadUserFavorites()).rejects.toThrow('Storage error');
     });
@@ -66,7 +67,7 @@ describe('Popup Storage', () => {
     });
 
     it('should throw error when storage fails', async () => {
-      (browser.storage.sync.set as jest.Mock).mockRejectedValueOnce(new Error('Storage error'));
+      (browser.storage.sync.set as Mock).mockRejectedValueOnce(new Error('Storage error'));
 
       await expect(saveUserFavorites(['s3'])).rejects.toThrow('Storage error');
     });
@@ -100,7 +101,7 @@ describe('Popup Storage', () => {
     });
 
     it('should throw error when storage fails', async () => {
-      (browser.storage.sync.set as jest.Mock).mockRejectedValueOnce(new Error('Storage error'));
+      (browser.storage.sync.set as Mock).mockRejectedValueOnce(new Error('Storage error'));
 
       await expect(addFavorite('s3')).rejects.toThrow('Storage error');
     });
@@ -113,14 +114,14 @@ describe('Popup Storage', () => {
         releaseFirstGet = resolve;
       });
 
-      (browser.storage.sync.get as jest.Mock).mockImplementation(async () => {
+      (browser.storage.sync.get as Mock).mockImplementation(async () => {
         getCalls++;
         if (getCalls === 1) {
           await firstGetGate;
         }
         return stored === undefined ? {} : { userFavorites: stored };
       });
-      (browser.storage.sync.set as jest.Mock).mockImplementation(async (items: any) => {
+      (browser.storage.sync.set as Mock).mockImplementation(async (items: any) => {
         stored = items.userFavorites;
       });
 
@@ -130,6 +131,18 @@ describe('Popup Storage', () => {
       await Promise.all([first, second]);
 
       expect(stored).toEqual(['ec2', 's3']);
+    });
+  });
+
+  describe('saveFavoriteOrder', () => {
+    it('should reorder without dropping a favorite added concurrently', async () => {
+      (browser.storage.sync as any).data = { userFavorites: ['x'] };
+
+      const pendingAdd = addFavorite('y');
+      await saveFavoriteOrder(['x']);
+      await pendingAdd;
+
+      expect((browser.storage.sync as any).data.userFavorites).toEqual(['x', 'y']);
     });
   });
 
@@ -161,7 +174,7 @@ describe('Popup Storage', () => {
 
     it('should throw error when storage fails', async () => {
       (browser.storage.sync as any).data = { userFavorites: ['s3'] };
-      (browser.storage.sync.set as jest.Mock).mockRejectedValueOnce(new Error('Storage error'));
+      (browser.storage.sync.set as Mock).mockRejectedValueOnce(new Error('Storage error'));
 
       await expect(removeFavorite('s3')).rejects.toThrow('Storage error');
     });
@@ -208,7 +221,7 @@ describe('Popup Storage', () => {
     });
 
     it('should throw error when storage fails', async () => {
-      (browser.storage.local.get as jest.Mock).mockRejectedValueOnce(new Error('Storage error'));
+      (browser.storage.local.get as Mock).mockRejectedValueOnce(new Error('Storage error'));
 
       await expect(loadCachedServices()).rejects.toThrow('Storage error');
     });
@@ -239,7 +252,7 @@ describe('Popup Storage', () => {
     });
 
     it('should throw error when storage fails', async () => {
-      (browser.storage.sync.get as jest.Mock).mockRejectedValueOnce(new Error('Storage error'));
+      (browser.storage.sync.get as Mock).mockRejectedValueOnce(new Error('Storage error'));
 
       await expect(loadMaxServices()).rejects.toThrow('Storage error');
     });
@@ -254,7 +267,7 @@ describe('Popup Storage', () => {
     });
 
     it('should throw error when storage fails', async () => {
-      (browser.storage.sync.set as jest.Mock).mockRejectedValueOnce(new Error('Storage error'));
+      (browser.storage.sync.set as Mock).mockRejectedValueOnce(new Error('Storage error'));
 
       await expect(saveMaxServices(20)).rejects.toThrow('Storage error');
     });
@@ -292,7 +305,7 @@ describe('Popup Storage', () => {
     });
 
     it('should throw error when storage fails', async () => {
-      (browser.storage.sync.get as jest.Mock).mockRejectedValueOnce(new Error('Storage error'));
+      (browser.storage.sync.get as Mock).mockRejectedValueOnce(new Error('Storage error'));
 
       await expect(loadVisualMode()).rejects.toThrow('Storage error');
     });
@@ -307,7 +320,7 @@ describe('Popup Storage', () => {
     });
 
     it('should throw error when storage fails', async () => {
-      (browser.storage.sync.set as jest.Mock).mockRejectedValueOnce(new Error('Storage error'));
+      (browser.storage.sync.set as Mock).mockRejectedValueOnce(new Error('Storage error'));
 
       await expect(saveVisualMode('light')).rejects.toThrow('Storage error');
     });

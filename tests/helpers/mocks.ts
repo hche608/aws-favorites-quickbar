@@ -7,10 +7,10 @@ type ChromeStorageKeys = string | string[] | Record<string, any> | null;
 
 interface MockStorageArea {
   data: Record<string, any>;
-  get: jest.Mock;
-  set: jest.Mock;
-  remove: jest.Mock;
-  clear: jest.Mock;
+  get: Mock;
+  set: Mock;
+  remove: Mock;
+  clear: Mock;
 }
 
 /**
@@ -22,8 +22,8 @@ export function mockChromeStorage() {
     sync: createChromeStorageArea(),
     local: createChromeStorageArea(),
     onChanged: {
-      addListener: jest.fn(),
-      removeListener: jest.fn()
+      addListener: vi.fn(),
+      removeListener: vi.fn()
     }
   };
 
@@ -33,17 +33,17 @@ export function mockChromeStorage() {
 function createChromeStorageArea(): MockStorageArea {
   const storageArea: MockStorageArea = {
     data: {},
-    get: jest.fn(),
-    set: jest.fn(),
-    remove: jest.fn(),
-    clear: jest.fn()
+    get: vi.fn(),
+    set: vi.fn(),
+    remove: vi.fn(),
+    clear: vi.fn()
   };
 
   // Use the data property directly so tests can modify it
-  storageArea.get = jest.fn(
+  storageArea.get = vi.fn(
     (keys: ChromeStorageKeys | ChromeStorageCallback, callback?: ChromeStorageCallback) => {
       if (typeof keys === 'function') {
-        callback = keys;
+        callback = keys as ChromeStorageCallback;
         keys = null;
       }
 
@@ -81,7 +81,7 @@ function createChromeStorageArea(): MockStorageArea {
     }
   );
 
-  storageArea.set = jest.fn((items: Record<string, any>, callback?: () => void) => {
+  storageArea.set = vi.fn((items: Record<string, any>, callback?: () => void) => {
     Object.assign(storageArea.data, items);
     if (callback) {
       callback();
@@ -89,7 +89,7 @@ function createChromeStorageArea(): MockStorageArea {
     return Promise.resolve();
   });
 
-  storageArea.remove = jest.fn((keys: string | string[], callback?: () => void) => {
+  storageArea.remove = vi.fn((keys: string | string[], callback?: () => void) => {
     const keysArray = Array.isArray(keys) ? keys : [keys];
     keysArray.forEach((key) => {
       delete storageArea.data[key];
@@ -100,7 +100,7 @@ function createChromeStorageArea(): MockStorageArea {
     return Promise.resolve();
   });
 
-  storageArea.clear = jest.fn((callback?: () => void) => {
+  storageArea.clear = vi.fn((callback?: () => void) => {
     Object.keys(storageArea.data).forEach((key) => delete storageArea.data[key]);
     if (callback) {
       callback();
@@ -117,7 +117,7 @@ function createChromeStorageArea(): MockStorageArea {
  */
 export function mockChromeRuntime() {
   return {
-    sendMessage: jest.fn((message: any, callback?: (response: any) => void) => {
+    sendMessage: vi.fn((message: any, callback?: (response: any) => void) => {
       const response = { success: true };
       if (callback) {
         callback(response);
@@ -125,10 +125,10 @@ export function mockChromeRuntime() {
       return Promise.resolve(response);
     }),
     onMessage: {
-      addListener: jest.fn(),
-      removeListener: jest.fn()
+      addListener: vi.fn(),
+      removeListener: vi.fn()
     },
-    getURL: jest.fn((path: string) => `chrome-extension://mock-id/${path}`),
+    getURL: vi.fn((path: string) => `chrome-extension://mock-id/${path}`),
     id: 'mock-extension-id'
   };
 }
@@ -141,20 +141,20 @@ export function mockLocalStorage(): Storage {
   const store: Record<string, string> = {};
 
   return {
-    getItem: jest.fn((key: string) => store[key] || null),
-    setItem: jest.fn((key: string, value: string) => {
+    getItem: vi.fn((key: string) => store[key] || null),
+    setItem: vi.fn((key: string, value: string) => {
       store[key] = String(value);
     }),
-    removeItem: jest.fn((key: string) => {
+    removeItem: vi.fn((key: string) => {
       delete store[key];
     }),
-    clear: jest.fn(() => {
+    clear: vi.fn(() => {
       Object.keys(store).forEach((key) => delete store[key]);
     }),
     get length() {
       return Object.keys(store).length;
     },
-    key: jest.fn((index: number) => {
+    key: vi.fn((index: number) => {
       const keys = Object.keys(store);
       return keys[index] || null;
     })
@@ -168,11 +168,11 @@ export function mockLocalStorage(): Storage {
 export function mockMutationObserver() {
   const observers: any[] = [];
 
-  const MockObserver = jest.fn(function (this: any, callback: MutationCallback) {
+  const MockObserver = vi.fn(function (this: any, callback: MutationCallback) {
     this.callback = callback;
-    this.observe = jest.fn();
-    this.disconnect = jest.fn();
-    this.takeRecords = jest.fn(() => []);
+    this.observe = vi.fn();
+    this.disconnect = vi.fn();
+    this.takeRecords = vi.fn(() => []);
     observers.push(this);
   }) as any;
 
@@ -194,7 +194,7 @@ export function mockMutationObserver() {
  * @returns Mock Image constructor
  */
 export function mockImage() {
-  return jest.fn(function (this: any) {
+  return vi.fn(function (this: any) {
     this.src = '';
     this.onload = null;
     this.onerror = null;
@@ -213,7 +213,7 @@ export function mockImage() {
  * @returns Mock fetch function
  */
 export function mockFetch() {
-  return jest.fn((url: string) => {
+  return vi.fn((url: string) => {
     return Promise.resolve({
       ok: true,
       status: 200,
@@ -233,8 +233,8 @@ export function mockBrowserStorage() {
     sync: createBrowserStorageArea(),
     local: createBrowserStorageArea(),
     onChanged: {
-      addListener: jest.fn(),
-      removeListener: jest.fn()
+      addListener: vi.fn(),
+      removeListener: vi.fn()
     }
   };
 
@@ -244,14 +244,14 @@ export function mockBrowserStorage() {
 function createBrowserStorageArea() {
   const storageArea = {
     data: {} as Record<string, any>,
-    get: jest.fn(),
-    set: jest.fn(),
-    remove: jest.fn(),
-    clear: jest.fn()
+    get: vi.fn(),
+    set: vi.fn(),
+    remove: vi.fn(),
+    clear: vi.fn()
   };
 
   // Use the data property directly so tests can modify it
-  storageArea.get = jest.fn((keys?: string | string[] | Record<string, any> | null) => {
+  storageArea.get = vi.fn((keys?: string | string[] | Record<string, any> | null) => {
     let result: Record<string, any>;
     if (!keys) {
       result = { ...storageArea.data };
@@ -281,12 +281,12 @@ function createBrowserStorageArea() {
     return Promise.resolve(result);
   });
 
-  storageArea.set = jest.fn((items: Record<string, any>) => {
+  storageArea.set = vi.fn((items: Record<string, any>) => {
     Object.assign(storageArea.data, items);
     return Promise.resolve();
   });
 
-  storageArea.remove = jest.fn((keys: string | string[]) => {
+  storageArea.remove = vi.fn((keys: string | string[]) => {
     const keysArray = Array.isArray(keys) ? keys : [keys];
     keysArray.forEach((key) => {
       delete storageArea.data[key];
@@ -294,7 +294,7 @@ function createBrowserStorageArea() {
     return Promise.resolve();
   });
 
-  storageArea.clear = jest.fn(() => {
+  storageArea.clear = vi.fn(() => {
     Object.keys(storageArea.data).forEach((key) => delete storageArea.data[key]);
     return Promise.resolve();
   });
@@ -308,14 +308,14 @@ function createBrowserStorageArea() {
  */
 export function mockBrowserRuntime() {
   return {
-    sendMessage: jest.fn((message: any) => {
+    sendMessage: vi.fn((message: any) => {
       return Promise.resolve({ success: true });
     }),
     onMessage: {
-      addListener: jest.fn(),
-      removeListener: jest.fn()
+      addListener: vi.fn(),
+      removeListener: vi.fn()
     },
-    getURL: jest.fn((path: string) => `moz-extension://mock-id/${path}`),
+    getURL: vi.fn((path: string) => `moz-extension://mock-id/${path}`),
     id: 'mock-extension-id@firefox'
   };
 }
@@ -326,7 +326,7 @@ export function mockBrowserRuntime() {
  */
 export function mockBrowserTabs() {
   return {
-    query: jest.fn((queryInfo: any) => {
+    query: vi.fn((queryInfo: any) => {
       return Promise.resolve([
         {
           id: 1,
@@ -336,10 +336,10 @@ export function mockBrowserTabs() {
         }
       ]);
     }),
-    sendMessage: jest.fn((tabId: number, message: any) => {
+    sendMessage: vi.fn((tabId: number, message: any) => {
       return Promise.resolve({ success: true });
     }),
-    get: jest.fn((tabId: number) => {
+    get: vi.fn((tabId: number) => {
       return Promise.resolve({
         id: tabId,
         url: 'https://console.aws.amazon.com/',
@@ -356,7 +356,7 @@ export function mockBrowserTabs() {
  */
 export function mockChromeTabs() {
   return {
-    query: jest.fn((queryInfo: any, callback?: (result: any[]) => void) => {
+    query: vi.fn((queryInfo: any, callback?: (result: any[]) => void) => {
       const result = [
         {
           id: 1,
@@ -370,14 +370,14 @@ export function mockChromeTabs() {
       }
       return Promise.resolve(result);
     }),
-    sendMessage: jest.fn((tabId: number, message: any, callback?: (response: any) => void) => {
+    sendMessage: vi.fn((tabId: number, message: any, callback?: (response: any) => void) => {
       const result = { success: true };
       if (callback) {
         callback(result);
       }
       return Promise.resolve(result);
     }),
-    get: jest.fn((tabId: number, callback?: (tab: any) => void) => {
+    get: vi.fn((tabId: number, callback?: (tab: any) => void) => {
       const result = {
         id: tabId,
         url: 'https://console.aws.amazon.com/',
@@ -423,7 +423,7 @@ export function clearChromeMocks(): void {
       (global as any).chrome.storage.sync.clear();
       (global as any).chrome.storage.local.clear();
     }
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   }
 }
 
@@ -436,7 +436,7 @@ export function clearFirefoxMocks(): void {
       (global as any).browser.storage.sync.clear();
       (global as any).browser.storage.local.clear();
     }
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   }
 }
 

@@ -198,10 +198,10 @@ test.describe('Real-Time Cross-Tab Recent Items Sync Invariants (Offline E2E)', 
     // Cached services in storage should have exactly the services scraped by Tab C
     const storageCheckPage = await context.newPage();
     await storageCheckPage.goto(`chrome-extension://${extensionId}/popup.html`);
-    const cachedData = await storageCheckPage.evaluate(async () => {
+    const cachedData = (await storageCheckPage.evaluate(async () => {
       const res = await chrome.storage.local.get('cachedServices');
       return res.cachedServices;
-    });
+    })) as { services: Array<{ id: string }> };
     expect(cachedData).toBeDefined();
     expect(Array.isArray(cachedData.services)).toBe(true);
     const serviceIds = cachedData.services.map((s: { id: string }) => s.id);

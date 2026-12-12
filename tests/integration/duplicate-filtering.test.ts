@@ -27,7 +27,7 @@ describe('Duplicate Service Filtering Property Tests', () => {
     clearChromeMocks();
     clearGlobalNamespace();
     teardownDOM();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('Property 8: Duplicate service filtering', () => {

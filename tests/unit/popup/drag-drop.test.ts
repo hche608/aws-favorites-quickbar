@@ -175,7 +175,7 @@ describe('Popup Drag and Drop', () => {
         cancelable: true,
         dataTransfer: new MockDataTransfer()
       }) as any;
-      const preventDefaultSpy = jest.spyOn(event, 'preventDefault');
+      const preventDefaultSpy = vi.spyOn(event, 'preventDefault');
 
       handleDragOver(event);
 
@@ -303,16 +303,16 @@ describe('Popup Drag and Drop', () => {
 
   describe('createDropHandler', () => {
     let currentFavorites: string[];
-    let saveCallback: jest.Mock;
-    let renderCallback: jest.Mock;
-    let errorCallback: jest.Mock;
+    let saveCallback: Mock;
+    let renderCallback: Mock;
+    let errorCallback: Mock;
     let dropHandler: (event: DragEvent) => Promise<boolean>;
 
     beforeEach(() => {
       currentFavorites = ['s3', 'ec2', 'lambda'];
-      saveCallback = jest.fn().mockResolvedValue(undefined);
-      renderCallback = jest.fn();
-      errorCallback = jest.fn();
+      saveCallback = vi.fn().mockResolvedValue(undefined);
+      renderCallback = vi.fn();
+      errorCallback = vi.fn();
       dropHandler = createDropHandler(
         currentFavorites,
         saveCallback,
@@ -347,7 +347,7 @@ describe('Popup Drag and Drop', () => {
         dataTransfer: new MockDataTransfer()
       }) as any;
       Object.defineProperty(event, 'currentTarget', { value: targetItem, writable: false });
-      const stopPropagationSpy = jest.spyOn(event, 'stopPropagation');
+      const stopPropagationSpy = vi.spyOn(event, 'stopPropagation');
 
       await dropHandler(event);
 

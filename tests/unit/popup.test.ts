@@ -101,15 +101,15 @@ function setupPopupDOM(): void {
 
 describe('Popup', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     setupPopupDOM();
     // Default mocks that all tests need
-    (storage.local.get as jest.Mock).mockResolvedValue({});
-    (loadMaxServices as jest.Mock).mockResolvedValue(undefined);
-    (loadVisualMode as jest.Mock).mockResolvedValue(undefined);
-    (loadCodePipelineHoverPreference as jest.Mock).mockResolvedValue(undefined);
-    (loadCachedServices as jest.Mock).mockResolvedValue(undefined);
-    (loadUserFavorites as jest.Mock).mockResolvedValue(undefined);
+    (storage.local.get as Mock).mockResolvedValue({});
+    (loadMaxServices as Mock).mockResolvedValue(undefined);
+    (loadVisualMode as Mock).mockResolvedValue(undefined);
+    (loadCodePipelineHoverPreference as Mock).mockResolvedValue(undefined);
+    (loadCachedServices as Mock).mockResolvedValue(undefined);
+    (loadUserFavorites as Mock).mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -118,10 +118,10 @@ describe('Popup', () => {
 
   describe('initializePopup', () => {
     it('should load settings into UI on initialization', async () => {
-      (loadMaxServices as jest.Mock).mockResolvedValue(15);
-      (loadVisualMode as jest.Mock).mockResolvedValue('dark');
-      (loadCachedServices as jest.Mock).mockResolvedValue(undefined);
-      (loadUserFavorites as jest.Mock).mockResolvedValue(undefined);
+      (loadMaxServices as Mock).mockResolvedValue(15);
+      (loadVisualMode as Mock).mockResolvedValue('dark');
+      (loadCachedServices as Mock).mockResolvedValue(undefined);
+      (loadUserFavorites as Mock).mockResolvedValue(undefined);
 
       vi.resetModules();
       await import('../../src/popup');
@@ -142,10 +142,10 @@ describe('Popup', () => {
     });
 
     it('should use defaults when settings are undefined (first launch)', async () => {
-      (loadMaxServices as jest.Mock).mockResolvedValue(undefined);
-      (loadVisualMode as jest.Mock).mockResolvedValue(undefined);
-      (loadCachedServices as jest.Mock).mockResolvedValue(undefined);
-      (loadUserFavorites as jest.Mock).mockResolvedValue(undefined);
+      (loadMaxServices as Mock).mockResolvedValue(undefined);
+      (loadVisualMode as Mock).mockResolvedValue(undefined);
+      (loadCachedServices as Mock).mockResolvedValue(undefined);
+      (loadUserFavorites as Mock).mockResolvedValue(undefined);
 
       vi.resetModules();
       await import('../../src/popup');
@@ -164,8 +164,8 @@ describe('Popup', () => {
       const services: Record<string, Service> = {
         s3: { id: 's3', name: 'S3', iconUrl: null, consoleUrl: 'https://console.aws.amazon.com/s3' }
       };
-      (loadCachedServices as jest.Mock).mockResolvedValue(services);
-      (loadUserFavorites as jest.Mock).mockResolvedValue(['s3']);
+      (loadCachedServices as Mock).mockResolvedValue(services);
+      (loadUserFavorites as Mock).mockResolvedValue(['s3']);
 
       vi.resetModules();
       await import('../../src/popup');
@@ -179,8 +179,8 @@ describe('Popup', () => {
     });
 
     it('should show warning when no cached services exist', async () => {
-      (loadCachedServices as jest.Mock).mockResolvedValue(undefined);
-      (loadUserFavorites as jest.Mock).mockResolvedValue(undefined);
+      (loadCachedServices as Mock).mockResolvedValue(undefined);
+      (loadUserFavorites as Mock).mockResolvedValue(undefined);
 
       vi.resetModules();
       await import('../../src/popup');
@@ -196,10 +196,10 @@ describe('Popup', () => {
 
   describe('settings changes', () => {
     beforeEach(async () => {
-      (loadMaxServices as jest.Mock).mockResolvedValue(10);
-      (loadVisualMode as jest.Mock).mockResolvedValue('light');
-      (loadCachedServices as jest.Mock).mockResolvedValue(undefined);
-      (loadUserFavorites as jest.Mock).mockResolvedValue(undefined);
+      (loadMaxServices as Mock).mockResolvedValue(10);
+      (loadVisualMode as Mock).mockResolvedValue('light');
+      (loadCachedServices as Mock).mockResolvedValue(undefined);
+      (loadUserFavorites as Mock).mockResolvedValue(undefined);
 
       vi.resetModules();
       await import('../../src/popup');
@@ -239,7 +239,7 @@ describe('Popup', () => {
     });
 
     it('should show storage warning when saving settings fails', async () => {
-      (saveMaxServices as jest.Mock).mockRejectedValueOnce(new Error('Quota exceeded'));
+      (saveMaxServices as Mock).mockRejectedValueOnce(new Error('Quota exceeded'));
       const maxInput = document.getElementById('maxServicesInput') as HTMLInputElement;
       maxInput.value = '25';
       maxInput.dispatchEvent(new Event('change'));
@@ -268,11 +268,11 @@ describe('Popup', () => {
           consoleUrl: 'https://console.aws.amazon.com/ec2'
         }
       };
-      (loadCachedServices as jest.Mock).mockResolvedValue(services);
-      (loadUserFavorites as jest.Mock).mockResolvedValue([]);
-      (loadMaxServices as jest.Mock).mockResolvedValue(10);
-      (loadVisualMode as jest.Mock).mockResolvedValue('light');
-      (searchServices as jest.Mock).mockReturnValue([
+      (loadCachedServices as Mock).mockResolvedValue(services);
+      (loadUserFavorites as Mock).mockResolvedValue([]);
+      (loadMaxServices as Mock).mockResolvedValue(10);
+      (loadVisualMode as Mock).mockResolvedValue('light');
+      (searchServices as Mock).mockReturnValue([
         { id: 's3', name: 'S3', iconUrl: null, consoleUrl: 'https://console.aws.amazon.com/s3' }
       ]);
 
@@ -284,7 +284,7 @@ describe('Popup', () => {
     });
 
     it('should filter services on search input without re-reading storage.local', async () => {
-      (storage.local.get as jest.Mock).mockClear();
+      (storage.local.get as Mock).mockClear();
 
       const searchInput = document.getElementById('searchInput') as HTMLInputElement;
       searchInput.value = 's3';
@@ -300,13 +300,13 @@ describe('Popup', () => {
 
   describe('pinning note', () => {
     it('should show pinning note when injection status is not success', async () => {
-      (storage.local.get as jest.Mock).mockResolvedValue({ injectionStatus: 'no-native-pin' });
-      (loadCachedServices as jest.Mock).mockResolvedValue({
+      (storage.local.get as Mock).mockResolvedValue({ injectionStatus: 'no-native-pin' });
+      (loadCachedServices as Mock).mockResolvedValue({
         s3: { id: 's3', name: 'S3', iconUrl: null, consoleUrl: 'https://a.com' }
       });
-      (loadUserFavorites as jest.Mock).mockResolvedValue([]);
-      (loadMaxServices as jest.Mock).mockResolvedValue(10);
-      (loadVisualMode as jest.Mock).mockResolvedValue('light');
+      (loadUserFavorites as Mock).mockResolvedValue([]);
+      (loadMaxServices as Mock).mockResolvedValue(10);
+      (loadVisualMode as Mock).mockResolvedValue('light');
 
       vi.resetModules();
       await import('../../src/popup');
@@ -319,13 +319,13 @@ describe('Popup', () => {
     });
 
     it('should hide pinning note when injection status is success', async () => {
-      (storage.local.get as jest.Mock).mockResolvedValue({ injectionStatus: 'success' });
-      (loadCachedServices as jest.Mock).mockResolvedValue({
+      (storage.local.get as Mock).mockResolvedValue({ injectionStatus: 'success' });
+      (loadCachedServices as Mock).mockResolvedValue({
         s3: { id: 's3', name: 'S3', iconUrl: null, consoleUrl: 'https://a.com' }
       });
-      (loadUserFavorites as jest.Mock).mockResolvedValue(['s3']);
-      (loadMaxServices as jest.Mock).mockResolvedValue(10);
-      (loadVisualMode as jest.Mock).mockResolvedValue('light');
+      (loadUserFavorites as Mock).mockResolvedValue(['s3']);
+      (loadMaxServices as Mock).mockResolvedValue(10);
+      (loadVisualMode as Mock).mockResolvedValue('light');
 
       vi.resetModules();
       await import('../../src/popup');
@@ -340,7 +340,7 @@ describe('Popup', () => {
 
   describe('load failure', () => {
     it('should show the error state when cached services fail to load', async () => {
-      (loadCachedServices as jest.Mock).mockRejectedValue(new Error('storage unavailable'));
+      (loadCachedServices as Mock).mockRejectedValue(new Error('storage unavailable'));
 
       vi.resetModules();
       await import('../../src/popup');

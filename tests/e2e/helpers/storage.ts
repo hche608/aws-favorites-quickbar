@@ -78,8 +78,9 @@ export async function waitForInjectionStatus(
     const data = await page.evaluate(async () => {
       return await chrome.storage.local.get('injectionStatus');
     });
-    if (data?.injectionStatus) {
-      result = data.injectionStatus;
+    const status = data?.injectionStatus;
+    if (typeof status === 'string') {
+      result = status;
       break;
     }
     await page.waitForTimeout(1000);

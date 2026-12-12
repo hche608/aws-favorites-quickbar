@@ -37,7 +37,7 @@ describe('Popup Workflow Integration Tests', () => {
   afterEach(() => {
     clearChromeMocks();
     teardownDOM();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('Popup initialization and service loading', () => {

@@ -43,7 +43,7 @@ import { waitForElement } from '../../src/utils/dom';
 
 describe('Settings', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     teardownDOM();
   });
 
@@ -53,7 +53,7 @@ describe('Settings', () => {
 
   describe('loadSettings', () => {
     it('should use defaults and write to storage when all values are undefined (first launch)', async () => {
-      (mockStorage.sync.get as jest.Mock).mockResolvedValue({});
+      (mockStorage.sync.get as Mock).mockResolvedValue({});
 
       const settings = await loadSettings();
 
@@ -72,7 +72,7 @@ describe('Settings', () => {
     });
 
     it('should use stored values when they exist (returning user)', async () => {
-      (mockStorage.sync.get as jest.Mock).mockResolvedValue({
+      (mockStorage.sync.get as Mock).mockResolvedValue({
         userFavorites: ['ec2', 's3'],
         maxServices: 5,
         visualMode: 'dark',
@@ -93,7 +93,7 @@ describe('Settings', () => {
     });
 
     it('should use default maxServices when stored value is not a number', async () => {
-      (mockStorage.sync.get as jest.Mock).mockResolvedValue({
+      (mockStorage.sync.get as Mock).mockResolvedValue({
         userFavorites: ['ec2'],
         maxServices: 'invalid',
         visualMode: 'light',
@@ -108,7 +108,7 @@ describe('Settings', () => {
     });
 
     it('should use default visualMode when stored value is invalid', async () => {
-      (mockStorage.sync.get as jest.Mock).mockResolvedValue({
+      (mockStorage.sync.get as Mock).mockResolvedValue({
         userFavorites: ['ec2'],
         maxServices: 15,
         visualMode: 'invalid-mode',
@@ -123,7 +123,7 @@ describe('Settings', () => {
     });
 
     it('should handle partial storage (some values defined, some not)', async () => {
-      (mockStorage.sync.get as jest.Mock).mockResolvedValue({
+      (mockStorage.sync.get as Mock).mockResolvedValue({
         userFavorites: ['lambda'],
         enableCodePipelineHoverPreview: true
         // maxServices, visualMode, and codePipelineHoverDelayMs are undefined
@@ -149,7 +149,7 @@ describe('Settings', () => {
 
   describe('applyVisualMode', () => {
     it('should do nothing when radio group is not found', async () => {
-      (waitForElement as jest.Mock).mockResolvedValue(null);
+      (waitForElement as Mock).mockResolvedValue(null);
 
       await applyVisualMode('dark');
 
@@ -158,7 +158,7 @@ describe('Settings', () => {
 
     it('should do nothing when radio input is not found in group', async () => {
       const radioGroup = document.createElement('div');
-      (waitForElement as jest.Mock).mockResolvedValue(radioGroup);
+      (waitForElement as Mock).mockResolvedValue(radioGroup);
 
       await applyVisualMode('dark');
 
@@ -173,9 +173,9 @@ describe('Settings', () => {
       radio.checked = true;
       radioGroup.appendChild(radio);
 
-      (waitForElement as jest.Mock).mockResolvedValue(radioGroup);
+      (waitForElement as Mock).mockResolvedValue(radioGroup);
 
-      const dispatchSpy = jest.spyOn(radio, 'dispatchEvent');
+      const dispatchSpy = vi.spyOn(radio, 'dispatchEvent');
 
       await applyVisualMode('dark');
 
@@ -190,9 +190,9 @@ describe('Settings', () => {
       radio.checked = false;
       radioGroup.appendChild(radio);
 
-      (waitForElement as jest.Mock).mockResolvedValue(radioGroup);
+      (waitForElement as Mock).mockResolvedValue(radioGroup);
 
-      const dispatchSpy = jest.spyOn(radio, 'dispatchEvent');
+      const dispatchSpy = vi.spyOn(radio, 'dispatchEvent');
 
       await applyVisualMode('dark');
 
@@ -210,7 +210,7 @@ describe('Settings', () => {
       radio.checked = false;
       radioGroup.appendChild(radio);
 
-      (waitForElement as jest.Mock).mockResolvedValue(radioGroup);
+      (waitForElement as Mock).mockResolvedValue(radioGroup);
 
       await applyVisualMode('light');
 
@@ -218,7 +218,7 @@ describe('Settings', () => {
     });
 
     it('should wait for radio group with correct selector and timeout', async () => {
-      (waitForElement as jest.Mock).mockResolvedValue(null);
+      (waitForElement as Mock).mockResolvedValue(null);
 
       await applyVisualMode('dark');
 

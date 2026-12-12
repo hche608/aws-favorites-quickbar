@@ -40,7 +40,7 @@ describe('Content Script Integration', () => {
     clearChromeMocks();
     clearGlobalNamespace();
     teardownDOM();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('Complete injection workflow', () => {

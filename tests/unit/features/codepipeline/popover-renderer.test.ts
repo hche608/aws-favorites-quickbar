@@ -188,6 +188,14 @@ describe('CodePipeline popover-renderer', () => {
       expect(errorPopover.innerHTML).not.toContain('<script>boom</script>');
       expect(errorPopover.innerHTML).toContain('&lt;bad-pipeline&gt;');
       expect(errorPopover.innerHTML).toContain('&lt;script&gt;boom&lt;/script&gt;');
+
+      const maliciousStatus = renderPipelinePopover(targetElement, {
+        pipelineName: 'status-pipeline',
+        status: '<img src=x onerror=alert(1)>' as never,
+        stages: []
+      });
+      expect(maliciousStatus.querySelector('img')).toBeNull();
+      expect(maliciousStatus.textContent).toContain('<img src=x onerror=alert(1)>');
     });
   });
 

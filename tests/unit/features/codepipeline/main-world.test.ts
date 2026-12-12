@@ -288,6 +288,51 @@ describe('CodePipeline main-world bridge', () => {
     );
   });
 
+  it('replies with an error when signing throws synchronously', async () => {
+    const creds = {
+      AccessKeyId: 'ASIAEXAMPLE',
+      SecretAccessKey: 'secret',
+      SessionToken: 'token123'
+    };
+    window.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      clone: () => ({ json: async () => creds })
+    }) as any;
+
+    mockExecuteCodePipelineApi.mockImplementation(() => {
+      throw new Error('Invalid AWS region: bad');
+    });
+
+    await import('../../../../src/features/codepipeline/main-world');
+    await window.fetch('https://console.aws.amazon.com/tb/creds');
+    await new Promise((r) => setTimeout(r, 10));
+
+    const postSpy = vi.spyOn(window, 'postMessage');
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        source: window,
+        data: {
+          type: 'AWS_FAVORITES_GET_PIPELINE_STATE',
+          pipelineName: 'pipe-x',
+          requestId: 'req-sync-error',
+          region: 'bad'
+        }
+      })
+    );
+
+    await new Promise((r) => setTimeout(r, 20));
+
+    expect(postSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'AWS_FAVORITES_PIPELINE_STATE_RESULT',
+        requestId: 'req-sync-error',
+        success: false,
+        error: 'Invalid AWS region: bad'
+      }),
+      'https://console.aws.amazon.com'
+    );
+  });
+
   it('does not patch fetch or XHR outside CodePipeline pages', async () => {
     delete (window as any).location;
     (window as any).location = new URL('https://console.aws.amazon.com/console/home');

@@ -50,7 +50,7 @@ describe('icon-validator', () => {
 
     it('should validate HTTPS URLs by loading them', async () => {
       // Mock Image to simulate successful load
-      global.Image = jest.fn(function (this: HTMLImageElement) {
+      global.Image = vi.fn(function (this: HTMLImageElement) {
         this.src = '';
         this.width = 100;
         this.height = 100;
@@ -70,7 +70,7 @@ describe('icon-validator', () => {
 
     it('should return false for HTTPS URLs that fail to load', async () => {
       // Mock Image to simulate failed load
-      global.Image = jest.fn(function (this: HTMLImageElement) {
+      global.Image = vi.fn(function (this: HTMLImageElement) {
         this.src = '';
 
         setTimeout(() => {
@@ -93,7 +93,7 @@ describe('icon-validator', () => {
 
     it('should handle timeout for slow-loading images', async () => {
       // Mock Image that never loads
-      global.Image = jest.fn(function (this: HTMLImageElement) {
+      global.Image = vi.fn(function (this: HTMLImageElement) {
         this.src = '';
         // Never call onload or onerror
         return this;
@@ -112,7 +112,7 @@ describe('icon-validator', () => {
     describe('Property 1: Icon URL validation consistency', () => {
       beforeEach(() => {
         // Mock Image for property tests to avoid timeouts
-        global.Image = jest.fn(function (this: HTMLImageElement) {
+        global.Image = vi.fn(function (this: HTMLImageElement) {
           this.src = '';
           this.width = 100;
           this.height = 100;
@@ -207,7 +207,7 @@ describe('icon-validator', () => {
   describe('updateServiceIcons', () => {
     beforeEach(() => {
       // Mock Image for successful loads
-      global.Image = jest.fn(function (this: HTMLImageElement) {
+      global.Image = vi.fn(function (this: HTMLImageElement) {
         this.src = '';
         this.width = 100;
         this.height = 100;
@@ -241,7 +241,7 @@ describe('icon-validator', () => {
 
     it('should not update icons when new icon is invalid', async () => {
       // Mock Image to fail
-      global.Image = jest.fn(function (this: HTMLImageElement) {
+      global.Image = vi.fn(function (this: HTMLImageElement) {
         this.src = '';
 
         setTimeout(() => {

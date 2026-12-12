@@ -22,8 +22,8 @@ import { Service } from '../../../src/types';
 
 describe('updateIconsInBackground', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    (injectServices as jest.Mock).mockResolvedValue(true);
+    vi.clearAllMocks();
+    (injectServices as Mock).mockResolvedValue(true);
   });
 
   it('does not write storage or re-inject when icon URLs are unchanged', async () => {
@@ -34,7 +34,7 @@ describe('updateIconsInBackground', () => {
       consoleUrl: 'https://console.aws.amazon.com/s3/home',
       source: 'recent'
     };
-    (extractIconUrlsFromConsole as jest.Mock).mockResolvedValue({
+    (extractIconUrlsFromConsole as Mock).mockResolvedValue({
       s3: 'https://cdn.example.com/s3.svg'
     });
 
