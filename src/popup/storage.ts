@@ -47,17 +47,6 @@ export async function loadUserFavorites(): Promise<string[] | undefined> {
 }
 
 /**
- * Saves user favorites to sync storage
- * @param favorites - Array of service IDs to save
- * @throws Error if storage write fails
- */
-export async function saveUserFavorites(favorites: string[]): Promise<void> {
-  return serialized(async () => {
-    await storage.sync.set({ userFavorites: favorites });
-  });
-}
-
-/**
  * Adds a service to user favorites
  * @param serviceId - Service ID to add
  * @returns Promise resolving to updated favorites array

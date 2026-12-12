@@ -50,6 +50,9 @@ export function updateEmptyState(
   currentFavorites: string[],
   searchValue: string
 ): void {
+  if (document.getElementById('errorState')?.style.display === 'block') {
+    return;
+  }
   if (currentFavorites.length === 0 && searchValue.trim() === '') {
     emptyStateElement.style.display = 'block';
   } else {

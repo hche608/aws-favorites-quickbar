@@ -2,6 +2,8 @@
  * Popup initialization must surface settings-read failures instead of rejecting.
  */
 
+import { loadCachedServices, loadMaxServices } from '../../src/popup/storage';
+
 vi.mock('../../src/popup/storage', () => ({
   loadUserFavorites: vi.fn().mockResolvedValue(undefined),
   loadCachedServices: vi.fn().mockResolvedValue(undefined),
@@ -52,6 +54,10 @@ describe('popup initialization failure', () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const unhandled = vi.fn();
     process.on('unhandledRejection', unhandled);
+    vi.mocked(loadMaxServices)
+      .mockRejectedValueOnce(new Error('storage unavailable'))
+      .mockResolvedValue(10);
+    vi.mocked(loadCachedServices).mockResolvedValue({});
 
     await import('../../src/popup');
     document.dispatchEvent(new Event('DOMContentLoaded'));
@@ -64,6 +70,16 @@ describe('popup initialization failure', () => {
     expect(errorState.querySelector('.error-message')?.textContent).toContain('Failed to load');
     expect(document.getElementById('retryButton')).not.toBeNull();
     expect(unhandled).not.toHaveBeenCalled();
+
+    const retry = document.getElementById('retryButton') as HTMLButtonElement;
+    const addListenerSpy = vi.spyOn(retry, 'addEventListener');
+    expect(loadCachedServices).not.toHaveBeenCalled();
+    for (let i = 0; i < 3; i++) {
+      retry.click();
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    }
+    expect(loadCachedServices).toHaveBeenCalledTimes(3);
+    expect(addListenerSpy).not.toHaveBeenCalled();
 
     consoleSpy.mockRestore();
     process.off('unhandledRejection', unhandled);

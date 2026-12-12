@@ -398,7 +398,9 @@ describe('Property 3: Build completeness', () => {
     }
 
     if (missingTypes.length > 0) {
-      throw new Error(`Chrome build is missing required file types: ${missingTypes.join(', ')}`);
+      throw new Error(
+        `Chrome build is missing required file types: ${missingTypes.join(', ')}; run npm run build:all first`
+      );
     }
 
     expect(missingTypes.length).toBe(0);
@@ -434,7 +436,9 @@ describe('Property 3: Build completeness', () => {
     }
 
     if (missingTypes.length > 0) {
-      throw new Error(`Firefox build is missing required file types: ${missingTypes.join(', ')}`);
+      throw new Error(
+        `Firefox build is missing required file types: ${missingTypes.join(', ')}; run npm run build:all first`
+      );
     }
 
     expect(missingTypes.length).toBe(0);

@@ -56,6 +56,9 @@ async function initializePopup(): Promise<void> {
   emptyStateElement = document.getElementById('emptyState')!;
   errorStateElement = document.getElementById('errorState')!;
   retryButtonElement = document.getElementById('retryButton')!;
+  retryButtonElement.onclick = () => {
+    void initializePopup();
+  };
   maxServicesInputElement = document.getElementById('maxServicesInput') as HTMLInputElement;
   visualModeSelectElement = document.getElementById('visualModeSelect') as HTMLSelectElement;
   codePipelineHoverInputElement = document.getElementById(
@@ -97,9 +100,6 @@ async function initializePopup(): Promise<void> {
       true,
       'Failed to load settings. Please retry.'
     );
-    retryButtonElement.onclick = () => {
-      void initializePopup();
-    };
   }
 }
 
@@ -196,19 +196,15 @@ function setupEventListeners(): void {
       }
     });
   }
-
-  if (retryButtonElement) {
-    retryButtonElement.addEventListener('click', loadAndRenderServices);
-  }
 }
 
 async function loadAndRenderServices(): Promise<void> {
   try {
     showErrorState(errorStateElement, serviceListElement, false);
-    await updatePinningNote();
     const cachedServiceMap = await loadCachedServices();
     const storedFavorites = await loadUserFavorites();
     currentFavorites = storedFavorites === undefined ? [] : storedFavorites;
+    await updatePinningNote();
 
     if (cachedServiceMap === undefined) {
       allServices = ensureFavoritesInList([], currentFavorites);
@@ -246,7 +242,8 @@ async function updatePinningNote(): Promise<void> {
     return;
   }
   const result = await storage.local.get(['injectionStatus']);
-  pinningNoteElement.style.display = result.injectionStatus === 'success' ? 'none' : 'block';
+  pinningNoteElement.style.display =
+    result.injectionStatus === 'success' || currentFavorites.length === 0 ? 'none' : 'block';
 }
 
 function renderServices(): void {

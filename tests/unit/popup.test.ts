@@ -65,7 +65,7 @@ import {
   loadCodePipelineHoverPreference,
   saveCodePipelineHoverPreference
 } from '../../src/popup/storage';
-import { showErrorState, showStorageWarning } from '../../src/popup/ui-state';
+import { showErrorState, showStorageWarning, updateEmptyState } from '../../src/popup/ui-state';
 import { renderServiceList } from '../../src/popup/service-list-renderer';
 import { searchServices } from '../../src/popup/search';
 import { storage } from '../../src/browser-api';
@@ -304,7 +304,7 @@ describe('Popup', () => {
       (loadCachedServices as Mock).mockResolvedValue({
         s3: { id: 's3', name: 'S3', iconUrl: null, consoleUrl: 'https://a.com' }
       });
-      (loadUserFavorites as Mock).mockResolvedValue([]);
+      (loadUserFavorites as Mock).mockResolvedValue(['s3']);
       (loadMaxServices as Mock).mockResolvedValue(10);
       (loadVisualMode as Mock).mockResolvedValue('light');
 
@@ -316,6 +316,29 @@ describe('Popup', () => {
 
       const note = document.getElementById('pinningNote')!;
       expect(note.style.display).toBe('block');
+    });
+
+    it('should hide pinning note and show empty state when there are no favorites', async () => {
+      (storage.local.get as Mock).mockResolvedValue({ injectionStatus: 'no-native-pin' });
+      (loadCachedServices as Mock).mockResolvedValue({});
+      (loadUserFavorites as Mock).mockResolvedValue([]);
+      (loadMaxServices as Mock).mockResolvedValue(10);
+      (loadVisualMode as Mock).mockResolvedValue('light');
+      (renderServiceList as Mock).mockImplementation(
+        (_element, _services, _favorites, _query, _click, onComplete) => {
+          onComplete?.();
+        }
+      );
+
+      vi.resetModules();
+      await import('../../src/popup');
+
+      document.dispatchEvent(new Event('DOMContentLoaded'));
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      const note = document.getElementById('pinningNote')!;
+      expect(note.style.display).toBe('none');
+      expect(updateEmptyState).toHaveBeenCalledWith(expect.anything(), [], '');
     });
 
     it('should hide pinning note when injection status is success', async () => {

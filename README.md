@@ -43,7 +43,7 @@ npm run security-check
 - 🎨 Drag-and-drop reordering of favorites
 - 💾 Persistent storage across browser sessions
 - 🔒 100% TypeScript with strict type safety
-- ✅ Comprehensive test coverage (516 unit/integration tests + 38 E2E tests, 94%+ core module coverage)
+- ✅ Comprehensive test coverage (550 unit/integration tests + 38 E2E tests, 94%+ core module coverage)
 - 🛡️ Zero security vulnerabilities
 - 🌐 Cross-browser compatible (Chrome & Firefox)
 
@@ -107,7 +107,7 @@ aws-favorites-quickbar/
 │   ├── quickbar/         # Quickbar modules (CSS extraction, DOM building, injection)
 │   └── popup/            # Popup modules (storage, search, UI state, drag-drop)
 ├── tests/                # Test suite
-│   ├── unit/             # Unit tests (Vitest, 41 test files, 516 tests)
+│   ├── unit/             # Unit tests (Vitest, 49 test files, 550 tests)
 │   │   └── features/codepipeline/ # CodePipeline parser & feature unit tests
 │   ├── integration/      # Integration workflow tests (Vitest)
 │   ├── e2e/              # Browser E2E & visual regression tests (Playwright, 16 specs, 38 tests)
@@ -365,7 +365,7 @@ Coverage reports are generated in the `coverage/` directory. Open `coverage/inde
 
 ```
 tests/
-├── unit/              # Unit tests for individual modules (TypeScript, 41 test files, 516 tests)
+├── unit/              # Unit tests for individual modules (TypeScript, 49 test files, 550 tests)
 │   ├── utils/         # DOM, storage, region utilities
 │   ├── services/      # Icon extraction, validation, 220 CDN icons catalog, parsing, merging
 │   ├── features/      # CodePipeline parser & model unit tests
@@ -491,7 +491,7 @@ npm run check:all           # Type check + lint + format + tests
 - **Code Quality:** 0 errors, 0 warnings
 - **Security:** 0 vulnerabilities
 - **Circular Dependencies:** 0 found
-- **Tests:** 516 unit & integration tests passing (41 files), 0 failures; 38 E2E tests passing
+- **Tests:** 550 unit & integration tests passing (49 files), 0 failures; 38 E2E tests passing
 - **Code Formatting:** All files properly formatted
 
 **Comprehensive Check:**

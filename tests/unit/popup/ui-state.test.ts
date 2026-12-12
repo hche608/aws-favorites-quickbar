@@ -106,6 +106,14 @@ describe('Popup UI State', () => {
       expect(emptyStateElement.style.display).toBe('block');
     });
 
+    it('should stay hidden while the error state is visible', () => {
+      errorStateElement.style.display = 'block';
+
+      updateEmptyState(emptyStateElement, [], '');
+
+      expect(emptyStateElement.style.display).toBe('none');
+    });
+
     it('should hide empty state when favorites exist', () => {
       updateEmptyState(emptyStateElement, ['s3', 'ec2'], '');
 

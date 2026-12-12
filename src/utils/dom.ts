@@ -74,7 +74,7 @@ export async function waitForElement(
 /**
  * Location accessors — exported individually for testability.
  * In Jest 30 jsdom, window.location is locked and cannot be redefined.
- * Tests mock these functions via jest.spyOn on the module.
+ * Tests mock these functions via vi.spyOn on the module.
  */
 export const location = {
   getHostname(): string {

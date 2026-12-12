@@ -10,7 +10,6 @@
 import { setupChromeMocks, setupFirefoxMocks, clearAllBrowserMocks } from '../../helpers/mocks';
 import {
   loadUserFavorites,
-  saveUserFavorites,
   saveFavoriteOrder,
   addFavorite,
   removeFavorite,
@@ -56,20 +55,29 @@ describe('Popup Storage', () => {
     });
   });
 
-  describe('saveUserFavorites', () => {
-    it('should save favorites to browser.storage.sync', async () => {
-      const favorites = ['s3', 'ec2', 'lambda'];
+  describe('saveFavoriteOrder', () => {
+    it('should save the supplied order to browser.storage.sync', async () => {
+      (browser.storage.sync as any).data = { userFavorites: ['s3', 'ec2'] };
 
-      await saveUserFavorites(favorites);
+      await saveFavoriteOrder(['ec2', 's3']);
 
-      expect(browser.storage.sync.set).toHaveBeenCalledWith({ userFavorites: favorites });
-      expect((browser.storage.sync as any).data.userFavorites).toEqual(favorites);
+      expect((browser.storage.sync as any).data.userFavorites).toEqual(['ec2', 's3']);
     });
 
     it('should throw error when storage fails', async () => {
       (browser.storage.sync.set as Mock).mockRejectedValueOnce(new Error('Storage error'));
 
-      await expect(saveUserFavorites(['s3'])).rejects.toThrow('Storage error');
+      await expect(saveFavoriteOrder(['s3'])).rejects.toThrow('Storage error');
+    });
+
+    it('should reorder without dropping a favorite added concurrently', async () => {
+      (browser.storage.sync as any).data = { userFavorites: ['x'] };
+
+      const pendingAdd = addFavorite('y');
+      await saveFavoriteOrder(['x']);
+      await pendingAdd;
+
+      expect((browser.storage.sync as any).data.userFavorites).toEqual(['x', 'y']);
     });
   });
 
@@ -131,18 +139,6 @@ describe('Popup Storage', () => {
       await Promise.all([first, second]);
 
       expect(stored).toEqual(['ec2', 's3']);
-    });
-  });
-
-  describe('saveFavoriteOrder', () => {
-    it('should reorder without dropping a favorite added concurrently', async () => {
-      (browser.storage.sync as any).data = { userFavorites: ['x'] };
-
-      const pendingAdd = addFavorite('y');
-      await saveFavoriteOrder(['x']);
-      await pendingAdd;
-
-      expect((browser.storage.sync as any).data.userFavorites).toEqual(['x', 'y']);
     });
   });
 

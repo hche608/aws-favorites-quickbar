@@ -1,7 +1,7 @@
 # AWS Favorites Quickbar — Testing Architecture & Specification / 测试体系架构与全量规范
 
 > **Version / 版本**：v1.5.0+  
-> **Quality Benchmark / 质量基准**：516 unit & integration tests passing (100%), 38 end-to-end (E2E) & visual regression tests passing (100%), 0 security vulnerabilities.  
+> **Quality Benchmark / 质量基准**：550 unit & integration tests passing (100%), 38 end-to-end (E2E) & visual regression tests passing (100%), 0 security vulnerabilities.  
 > [English](#english) | [中文](#chinese)
 
 ---
@@ -39,7 +39,7 @@ Quality engineering in this project is built upon a strict multi-tier testing py
                     │    Integration Tests   │  7 Test Suites
                     │   (Vitest + DOM Mocks) │  Content/Popup Cross-Module Coordination
                     ├────────────────────────┤
-                    │ Unit & Property Tests  │  34 Test Suites / 516 Tests
+                    │ Unit & Property Tests  │  49 Test Suites / 550 Tests
                     │ (Vitest + fast-check)  │  State Machines, Algorithms, Boundaries
                     └────────────────────────┘
 ```
@@ -159,7 +159,7 @@ To ensure fast, deterministic verification without requiring live AWS credential
 ### 8. Test Commands & CI Specification
 
 ```bash
-# Full verification (Type-Check + ESLint + Prettier + 516 unit/integration tests)
+# Full verification (Type-Check + ESLint + Prettier + 550 unit/integration tests)
 npm run check:all
 
 # Run offline code-based UI layout invariant tests (fast, ~7s, no AWS session required)
@@ -213,7 +213,7 @@ npm run security-check
                     │       集成测试         │  7 Test Suites
                     │   (Vitest + DOM Mocks) │  Content/Popup 跨模块协调
                     ├────────────────────────┤
-                    │  单元与基于属性测试   │  34 Test Suites / 516 Tests
+                    │  单元与基于属性测试   │  49 Test Suites / 550 Tests
                     │ (Vitest + fast-check)  │  状态机、算法、边缘边界
                     └────────────────────────┘
 ```
@@ -333,7 +333,7 @@ npm run security-check
 ### 8. 执行命令与 CI 规范
 
 ```bash
-# 全量验证（Type-Check + ESLint + Prettier + 516 个单元/集成测试）
+# 全量验证（Type-Check + ESLint + Prettier + 550 个单元/集成测试）
 npm run check:all
 
 # 运行纯代码级离线 UI 布局不变量测试（极速，~7s，无需 AWS 会话）

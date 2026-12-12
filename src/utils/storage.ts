@@ -53,11 +53,16 @@ export function saveServicesToStorage(services: Service[]): void {
  * @returns Promise resolving to an array of services, or undefined if no valid cached data exists
  */
 export async function loadServicesFromStorage(): Promise<Service[] | undefined> {
-  const result = await storage.local.get(['cachedServices']);
-  const data = result.cachedServices;
-
-  if (data && Array.isArray(data.services)) {
-    return data.services as Service[];
+  try {
+    const result = await storage.local.get(['cachedServices']);
+    if (result?.cachedServices?.services && Array.isArray(result.cachedServices.services)) {
+      return result.cachedServices.services as Service[];
+    }
+  } catch (err) {
+    console.warn(
+      'AWS Favorites Quickbar: extension storage unavailable, using localStorage cache',
+      err
+    );
   }
 
   return loadLocalStorageServices();

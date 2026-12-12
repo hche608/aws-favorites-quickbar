@@ -223,6 +223,23 @@ describe('Storage Utilities', () => {
       expect(result).toEqual(freshServices);
     });
 
+    it('should fall back to localStorage when browser storage read rejects', async () => {
+      localStorage.setItem(
+        'awsFavoritesQuickbar_services',
+        JSON.stringify({ services: legacyServices, timestamp: Date.now() })
+      );
+      (mockBrowserStorage.local.get as Mock).mockRejectedValue(new Error('Storage error'));
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      await expect(loadServicesFromStorage()).resolves.toEqual(legacyServices);
+      expect(warnSpy).toHaveBeenCalledWith(
+        'AWS Favorites Quickbar: extension storage unavailable, using localStorage cache',
+        expect.any(Error)
+      );
+
+      warnSpy.mockRestore();
+    });
+
     it('should return undefined when no data exists', async () => {
       const result = await loadServicesFromStorage();
 
