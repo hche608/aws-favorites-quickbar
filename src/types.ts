@@ -27,38 +27,6 @@ export interface Service {
 export type VisualMode = 'light' | 'dark';
 
 /**
- * Storage structure for user-configured favorite services
- */
-export interface UserFavorites {
-  /** Array of service IDs in user-specified order */
-  services: string[];
-}
-
-/**
- * Storage structure for maximum services configuration
- */
-export interface MaxServicesConfig {
-  /** Maximum number of services to display in quickbar */
-  maxServices: number;
-}
-
-/**
- * Complete storage data structure
- */
-export interface StorageData {
-  /** User-configured favorite services */
-  userFavorites?: UserFavorites;
-  /** Maximum services configuration */
-  maxServicesConfig?: MaxServicesConfig;
-  /** Visual mode preference (light/dark) */
-  visualMode?: VisualMode;
-  /** Whether CodePipeline hover preview is enabled (default: true) */
-  enableCodePipelineHoverPreview?: boolean;
-  /** Delay in milliseconds before showing CodePipeline hover preview (default: 1000) */
-  codePipelineHoverDelayMs?: number;
-}
-
-/**
  * Default values for first-launch initialization.
  * These are used ONLY when storage is empty (first launch).
  * They are NEVER used to override existing stored values.
