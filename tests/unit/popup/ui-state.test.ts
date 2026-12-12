@@ -38,7 +38,7 @@ describe('Popup UI State', () => {
 
   afterEach(() => {
     teardownDOM();
-    jest.clearAllTimers();
+    vi.clearAllTimers();
   });
 
   describe('showErrorState', () => {
@@ -47,6 +47,14 @@ describe('Popup UI State', () => {
 
       expect(errorStateElement.style.display).toBe('block');
       expect(serviceListElement.style.display).toBe('none');
+    });
+
+    it('should hide the empty state when showing an error', () => {
+      emptyStateElement.style.display = 'block';
+
+      showErrorState(errorStateElement, serviceListElement, true);
+
+      expect(emptyStateElement.style.display).toBe('none');
     });
 
     it('should hide error state and show service list when show is false', () => {
@@ -98,6 +106,14 @@ describe('Popup UI State', () => {
       expect(emptyStateElement.style.display).toBe('block');
     });
 
+    it('should stay hidden while the error state is visible', () => {
+      errorStateElement.style.display = 'block';
+
+      updateEmptyState(emptyStateElement, [], '');
+
+      expect(emptyStateElement.style.display).toBe('none');
+    });
+
     it('should hide empty state when favorites exist', () => {
       updateEmptyState(emptyStateElement, ['s3', 'ec2'], '');
 
@@ -131,7 +147,7 @@ describe('Popup UI State', () => {
 
   describe('showStorageWarning', () => {
     beforeEach(() => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
 
       // Create container element
       const container = document.createElement('div');
@@ -140,7 +156,7 @@ describe('Popup UI State', () => {
     });
 
     afterEach(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it('should create and display warning banner', () => {
@@ -171,7 +187,7 @@ describe('Popup UI State', () => {
       const banner = document.getElementById('warningBanner');
       expect(banner?.style.display).toBe('block');
 
-      jest.advanceTimersByTime(5000);
+      vi.advanceTimersByTime(5000);
 
       expect(banner?.style.display).toBe('none');
     });
@@ -199,7 +215,7 @@ describe('Popup UI State', () => {
     });
 
     it('should log warning to console', () => {
-      const consoleSpy = jest.spyOn(console, 'warn');
+      const consoleSpy = vi.spyOn(console, 'warn');
       const message = 'Test warning';
 
       showStorageWarning(message);

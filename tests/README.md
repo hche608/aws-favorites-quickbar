@@ -17,6 +17,8 @@ tests/
 
 ## Running Tests
 
+`npm test` validates the built extension bundles, so run `npm run build:all` once first in a clean checkout.
+
 ```bash
 # Run all tests
 npm test

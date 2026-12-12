@@ -17,7 +17,7 @@ describe('Drag-and-Drop Order Persistence Property Tests', () => {
   afterEach(() => {
     clearChromeMocks();
     teardownDOM();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('Property 10: Drag-and-drop order persistence', () => {

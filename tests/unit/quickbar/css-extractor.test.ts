@@ -44,7 +44,7 @@ describe('CSS Extractor', () => {
       quickbar.appendChild(li);
       document.body.appendChild(quickbar);
 
-      const result = extractAWSFavoriteClasses();
+      const result = extractAWSFavoriteClasses(document);
 
       expect(result).not.toBeNull();
       expect(result?.li).toBe('globalNav-1283');
@@ -55,8 +55,33 @@ describe('CSS Extractor', () => {
       expect(result?.label).toBe('globalNav-12107 globalNav-1287');
     });
 
+    it('should extract CSS classes from a passed quickbar element without the droppable id', () => {
+      const quickbar = document.createElement('ol');
+
+      const li = createMockElement('li', { className: 'globalNav-1283' });
+      const anchor = createMockElement('a', { className: 'globalNav-1215' });
+      const mainContainer = createMockElement('div', { className: 'globalNav-1286' });
+      const iconWrapper = createMockElement('div', { className: 'globalNav-1290' });
+      const icon = createMockElement('img', { className: 'globalNav-1291' });
+      const label = createMockElement('span', { className: 'globalNav-1287' });
+
+      iconWrapper.appendChild(icon);
+      mainContainer.appendChild(iconWrapper);
+      mainContainer.appendChild(label);
+      anchor.appendChild(mainContainer);
+      li.appendChild(anchor);
+      quickbar.appendChild(li);
+      document.body.appendChild(quickbar);
+
+      const result = extractAWSFavoriteClasses(quickbar);
+
+      expect(result).not.toBeNull();
+      expect(result?.li).toBe('globalNav-1283');
+      expect(result?.anchor).toBe('globalNav-1215');
+    });
+
     it('should return null when quickbar is not found', () => {
-      const result = extractAWSFavoriteClasses();
+      const result = extractAWSFavoriteClasses(document);
       expect(result).toBeNull();
     });
 
@@ -65,7 +90,7 @@ describe('CSS Extractor', () => {
       quickbar.setAttribute('data-rbd-droppable-id', 'global-nav-favorites-bar-list-edit-mode');
       document.body.appendChild(quickbar);
 
-      const result = extractAWSFavoriteClasses();
+      const result = extractAWSFavoriteClasses(document);
       expect(result).toBeNull();
     });
 
@@ -79,7 +104,7 @@ describe('CSS Extractor', () => {
 
       document.body.appendChild(quickbar);
 
-      const result = extractAWSFavoriteClasses();
+      const result = extractAWSFavoriteClasses(document);
       expect(result).toBeNull();
     });
 
@@ -98,7 +123,7 @@ describe('CSS Extractor', () => {
       quickbar.appendChild(li);
       document.body.appendChild(quickbar);
 
-      const result = extractAWSFavoriteClasses();
+      const result = extractAWSFavoriteClasses(document);
       expect(result).toBeNull();
     });
 
@@ -112,7 +137,7 @@ describe('CSS Extractor', () => {
       quickbar.appendChild(li);
       document.body.appendChild(quickbar);
 
-      const result = extractAWSFavoriteClasses();
+      const result = extractAWSFavoriteClasses(document);
       expect(result).toBeNull();
     });
 
@@ -133,7 +158,7 @@ describe('CSS Extractor', () => {
       quickbar.appendChild(li);
       document.body.appendChild(quickbar);
 
-      const result = extractAWSFavoriteClasses();
+      const result = extractAWSFavoriteClasses(document);
       expect(result).toBeNull();
     });
   });

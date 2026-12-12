@@ -7,7 +7,7 @@
  */
 
 import * as fc from 'fast-check';
-import { searchServices } from '../../../src/popup/search';
+import { searchServices, ensureFavoritesInList } from '../../../src/popup/search';
 import { Service } from '../../../src/types';
 
 describe('Popup Search', () => {
@@ -279,6 +279,29 @@ describe('Popup Search', () => {
         }),
         { numRuns: 100 }
       );
+    });
+  });
+
+  describe('ensureFavoritesInList', () => {
+    it('should treat canonical aliases as the same favorite', () => {
+      const cached: Service = {
+        id: 'dynamodbv2',
+        name: 'DynamoDB',
+        iconUrl: null,
+        consoleUrl: 'https://console.aws.amazon.com/dynamodbv2/home'
+      };
+      const catalog: Service[] = [
+        {
+          id: 'dynamodb',
+          name: 'DynamoDB',
+          iconUrl: null,
+          consoleUrl: 'https://console.aws.amazon.com/dynamodb/home'
+        }
+      ];
+
+      const result = ensureFavoritesInList([cached], ['dynamodb'], catalog);
+
+      expect(result).toHaveLength(1);
     });
   });
 });

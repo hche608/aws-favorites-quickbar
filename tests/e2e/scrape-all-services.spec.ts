@@ -49,7 +49,9 @@ test.skip('scrape all services with 100% icon coverage from AWS ConsoleNavServic
 
   console.log(`\n🎉 Found a total of ${scrapedServices.length} unique AWS services!`);
 
-  const withIcons = scrapedServices.filter((s) => s.iconUrl !== null).length;
+  const withIcons = scrapedServices.filter(
+    (s: { iconUrl: string | null }) => s.iconUrl !== null
+  ).length;
   console.log(`📊 Services with 100% valid CDN icons: ${withIcons} / ${scrapedServices.length}`);
 
   // Deduplicate by serviceId if any duplicates exist

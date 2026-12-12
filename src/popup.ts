@@ -46,6 +46,7 @@ let clearSearchBtnElement: HTMLElement | null;
 let codePipelineHoverInputElement: HTMLInputElement | null;
 let hoverDelaySelectElement: HTMLSelectElement | null;
 let hoverDelayContainerElement: HTMLElement | null;
+let lastInjectionStatus: string | undefined;
 
 /**
  * Initializes the popup UI
@@ -56,6 +57,9 @@ async function initializePopup(): Promise<void> {
   emptyStateElement = document.getElementById('emptyState')!;
   errorStateElement = document.getElementById('errorState')!;
   retryButtonElement = document.getElementById('retryButton')!;
+  retryButtonElement.onclick = () => {
+    void initializePopup();
+  };
   maxServicesInputElement = document.getElementById('maxServicesInput') as HTMLInputElement;
   visualModeSelectElement = document.getElementById('visualModeSelect') as HTMLSelectElement;
   codePipelineHoverInputElement = document.getElementById(
@@ -72,22 +76,32 @@ async function initializePopup(): Promise<void> {
     renderServices();
   });
 
-  await loadSettingsIntoUI();
+  try {
+    await loadSettingsIntoUI();
 
-  handleServiceClick = createServiceClickHandler(
-    (serviceId: string) => isServiceSelected(serviceId, currentFavorites),
-    () => currentFavorites,
-    (favorites: string[]) => {
-      currentFavorites = favorites;
-      allServices = ensureFavoritesInList(allServices, currentFavorites);
-    },
-    () => {
-      renderServices();
-    }
-  );
+    handleServiceClick = createServiceClickHandler(
+      (serviceId: string) => isServiceSelected(serviceId, currentFavorites),
+      () => currentFavorites,
+      (favorites: string[]) => {
+        currentFavorites = favorites;
+        allServices = ensureFavoritesInList(allServices, currentFavorites);
+      },
+      () => {
+        renderServices();
+      }
+    );
 
-  setupEventListeners();
-  await loadAndRenderServices();
+    setupEventListeners();
+    await loadAndRenderServices();
+  } catch (error) {
+    console.error('AWS Favorites Quickbar: Failed to initialize popup', error);
+    showErrorState(
+      errorStateElement,
+      serviceListElement,
+      true,
+      'Failed to load settings. Please retry.'
+    );
+  }
 }
 
 /**
@@ -183,43 +197,62 @@ function setupEventListeners(): void {
       }
     });
   }
-
-  if (retryButtonElement) {
-    retryButtonElement.addEventListener('click', loadAndRenderServices);
-  }
 }
 
 async function loadAndRenderServices(): Promise<void> {
-  showErrorState(errorStateElement, serviceListElement, false);
-  await updatePinningNote();
-  const cachedServiceMap = await loadCachedServices();
-  const storedFavorites = await loadUserFavorites();
-  currentFavorites = storedFavorites === undefined ? [] : storedFavorites;
+  try {
+    showErrorState(errorStateElement, serviceListElement, false);
+    const cachedServiceMap = await loadCachedServices();
+    const storedFavorites = await loadUserFavorites();
+    currentFavorites = storedFavorites === undefined ? [] : storedFavorites;
+    await updatePinningNote();
 
-  if (cachedServiceMap === undefined) {
-    allServices = ensureFavoritesInList([], currentFavorites);
+    if (cachedServiceMap === undefined) {
+      allServices = ensureFavoritesInList([], currentFavorites);
+      filteredServices = allServices;
+      renderServices();
+      if (allServices.length === 0) {
+        showStorageWarning(
+          'No services found. Visit the AWS Console homepage to populate the list.'
+        );
+      }
+      return;
+    }
+
+    const cachedServices = Object.values(cachedServiceMap);
+    allServices = ensureFavoritesInList(cachedServices, currentFavorites);
     filteredServices = allServices;
     renderServices();
+
     if (allServices.length === 0) {
       showStorageWarning('No services found. Visit the AWS Console homepage to populate the list.');
     }
-    return;
-  }
-
-  const cachedServices = Object.values(cachedServiceMap);
-  allServices = ensureFavoritesInList(cachedServices, currentFavorites);
-  filteredServices = allServices;
-  renderServices();
-
-  if (allServices.length === 0) {
-    showStorageWarning('No services found. Visit the AWS Console homepage to populate the list.');
+  } catch (error) {
+    console.error('AWS Favorites Quickbar: Failed to load services', error);
+    showErrorState(
+      errorStateElement,
+      serviceListElement,
+      true,
+      'Failed to load services. Please retry.'
+    );
   }
 }
 
 async function updatePinningNote(): Promise<void> {
-  if (!pinningNoteElement) return;
+  if (!pinningNoteElement) {
+    return;
+  }
   const result = await storage.local.get(['injectionStatus']);
-  pinningNoteElement.style.display = result.injectionStatus === 'success' ? 'none' : 'block';
+  lastInjectionStatus = result.injectionStatus;
+  syncPinningNote();
+}
+
+function syncPinningNote(): void {
+  if (!pinningNoteElement) {
+    return;
+  }
+  pinningNoteElement.style.display =
+    lastInjectionStatus === 'success' || currentFavorites.length === 0 ? 'none' : 'block';
 }
 
 function renderServices(): void {
@@ -235,6 +268,7 @@ function renderServices(): void {
       updateEmptyState(emptyStateElement, currentFavorites, searchInputElement.value);
     }
   );
+  syncPinningNote();
 }
 
 function handleSearch(event: Event): void {

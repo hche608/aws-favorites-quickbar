@@ -167,7 +167,7 @@ Supports both **Google Chrome (Chromium)** and **Mozilla Firefox (Gecko)**:
 - Business code strictly avoids direct global calls to `chrome` or `browser`.
 - Integrates `webextension-polyfill` to unify Promise and Callback patterns.
 - Core abstraction interfaces:
-  - `BrowserAPI` (`src/browser-api.ts`): Re-exports the unified storage API and provides runtime browser-type detection (`getBrowserType`). Tab-messaging helpers were removed once cross-tab sync moved entirely to `storage.onChanged` (see §5.6).
+  - `BrowserAPI` (`src/browser-api.ts`): Re-exports `storage` from `browser-storage.ts`, which owns browser detection internally. Tab-messaging helpers were removed once cross-tab sync moved entirely to `storage.onChanged` (see §5.6).
   - `BrowserStorageAPI` (`src/browser-storage.ts`): Encapsulates sync and local storage operations, including the `onChanged` event used as the single cross-tab sync driver.
 - Build pipeline: `scripts/bundle.ts` outputs `dist/chrome/` and `dist/firefox/` with browser-tailored Manifest V3 configurations (`gecko` ID in Firefox).
 
@@ -179,11 +179,10 @@ Supports both **Google Chrome (Chromium)** and **Mozilla Firefox (Gecko)**:
 - **Strict Host Permissions**:
   ```json
   "host_permissions": [
-    "https://*.console.aws.amazon.com/*",
-    "https://*.amazonaws.com/*"
+    "https://*.console.aws.amazon.com/*"
   ]
   ```
-  Restricted to AWS Console domains plus AWS service API endpoints (the latter required only for the client-side CodePipeline SigV4 `GetPipelineState` calls described in §5.5).
+  Restricted to AWS Console domains. Client-side CodePipeline SigV4 calls (§5.5) rely on the AWS endpoint's CORS policy rather than an extension host permission.
 - **Minimal Extension Permissions**: Requests only `storage`. No `tabs` permission is needed — cross-tab synchronization runs entirely through `storage.onChanged` (see §5.6) — keeping the extension fully compliant with Chrome Web Store and Mozilla AMO security guidelines.
 
 ---
@@ -350,7 +349,7 @@ Supports both **Google Chrome (Chromium)** and **Mozilla Firefox (Gecko)**:
 - 业务代码严禁直接使用全局对象 `chrome` 或 `browser`。
 - 引入 `webextension-polyfill` 抹平 Promise 与 Callback 差异。
 - 核心抽象接口：
-  - `BrowserAPI` (`src/browser-api.ts`)：统一存储 API 的再导出，并提供运行时浏览器类型检测（`getBrowserType`）。在跨标签页同步完全迁移至 `storage.onChanged` 后（见 §5.6），Tab 消息传递辅助函数已移除。
+  - `BrowserAPI` (`src/browser-api.ts`)：仅再导出 `browser-storage.ts` 的 `storage`，浏览器类型检测由该模块内部持有。在跨标签页同步完全迁移至 `storage.onChanged` 后（见 §5.6），Tab 消息传递辅助函数已移除。
   - `BrowserStorageAPI` (`src/browser-storage.ts`)：封装 Sync 与 Local 存储操作，含作为唯一跨标签页同步驱动的 `onChanged` 事件。
 - 构建管线：通过 `scripts/bundle.ts` 分别输出 `dist/chrome/` 与 `dist/firefox/`，并注入差异化的 Manifest V3（Firefox 包含 `browser_specific_settings.gecko`）。
 
@@ -362,9 +361,8 @@ Supports both **Google Chrome (Chromium)** and **Mozilla Firefox (Gecko)**:
 - **严格的主机权限限定**：
   ```json
   "host_permissions": [
-    "https://*.console.aws.amazon.com/*",
-    "https://*.amazonaws.com/*"
+    "https://*.console.aws.amazon.com/*"
   ]
   ```
-  限定在 AWS 控制台域名，以及 AWS 服务 API 端点（后者仅用于 §5.5 所述的客户端 CodePipeline SigV4 `GetPipelineState` 调用）。
+  限定在 AWS 控制台域名。客户端 CodePipeline SigV4 调用（§5.5）依赖 AWS 端点的 CORS 策略，而不是扩展的主机权限。
 - **最小化扩展权限**：仅申请 `storage` 权限。无需 `tabs` 权限——跨标签页同步完全通过 `storage.onChanged` 实现（见 §5.6）——完全符合 Chrome Web Store 与 Mozilla AMO 的安全上架审计标准。

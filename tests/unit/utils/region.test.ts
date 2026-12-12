@@ -101,7 +101,7 @@ describe('Region Detection', () => {
       mockLocation('');
 
       const originalGetItem = localStorage.getItem;
-      localStorage.getItem = jest.fn(() => {
+      localStorage.getItem = vi.fn(() => {
         throw new Error('Storage access denied');
       });
 

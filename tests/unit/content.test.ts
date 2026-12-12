@@ -47,7 +47,8 @@ vi.mock('../../src/services/service-merger', () => ({
 }));
 
 vi.mock('../../src/quickbar/injector', () => ({
-  injectServices: vi.fn().mockResolvedValue(true)
+  injectServices: vi.fn().mockResolvedValue(true),
+  QUICKBAR_SELECTORS: []
 }));
 
 vi.mock('../../src/settings', () => ({
@@ -95,7 +96,8 @@ import { storage as browserStorage } from '../../src/browser-api';
 
 describe('Content Script', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
+    (applyVisualMode as Mock).mockResolvedValue(undefined);
   });
 
   it('should call init on import', async () => {
@@ -109,7 +111,7 @@ describe('Content Script', () => {
   });
 
   it('should exit early when not on AWS Console page', async () => {
-    (isAWSConsolePage as jest.Mock).mockReturnValue(false);
+    (isAWSConsolePage as Mock).mockReturnValue(false);
 
     vi.resetModules();
     await import('../../src/content');
@@ -122,9 +124,9 @@ describe('Content Script', () => {
   });
 
   it('should load settings and apply visual mode on AWS Console page', async () => {
-    (isAWSConsolePage as jest.Mock).mockReturnValue(true);
-    (isAWSConsoleHomepage as jest.Mock).mockReturnValue(false);
-    (loadSettings as jest.Mock).mockResolvedValue({
+    (isAWSConsolePage as Mock).mockReturnValue(true);
+    (isAWSConsoleHomepage as Mock).mockReturnValue(false);
+    (loadSettings as Mock).mockResolvedValue({
       favoriteIds: ['ec2'],
       maxServices: 10,
       visualMode: 'dark'
@@ -139,11 +141,42 @@ describe('Content Script', () => {
     expect(applyVisualMode).toHaveBeenCalledWith('dark');
   });
 
+  it('should inject the quickbar without waiting for theme sync', async () => {
+    (isAWSConsolePage as Mock).mockReturnValue(true);
+    (isAWSConsoleHomepage as Mock).mockReturnValue(false);
+    (loadSettings as Mock).mockResolvedValue({
+      favoriteIds: ['ec2'],
+      maxServices: 10,
+      visualMode: 'dark'
+    });
+    (loadServicesFromStorage as Mock).mockReturnValue(undefined);
+    (mergeServices as Mock).mockReturnValue([
+      {
+        id: 'ec2',
+        name: 'EC2',
+        iconUrl: null,
+        consoleUrl: 'https://console.aws.amazon.com/ec2',
+        source: 'user'
+      }
+    ]);
+    (waitForElement as Mock).mockResolvedValue(document.createElement('ol'));
+    (injectServices as Mock).mockResolvedValue(true);
+    // Theme sync never resolves; injection must not wait for it.
+    (applyVisualMode as Mock).mockReturnValue(new Promise<void>(() => {}));
+
+    vi.resetModules();
+    await import('../../src/content');
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(injectServices).toHaveBeenCalledTimes(1);
+  });
+
   it('should parse recently visited on homepage', async () => {
-    (isAWSConsolePage as jest.Mock).mockReturnValue(true);
-    (isAWSConsoleHomepage as jest.Mock).mockReturnValue(true);
-    (waitForRecentlyVisitedWidget as jest.Mock).mockResolvedValue(true);
-    (parseRecentlyVisited as jest.Mock).mockResolvedValue([
+    (isAWSConsolePage as Mock).mockReturnValue(true);
+    (isAWSConsoleHomepage as Mock).mockReturnValue(true);
+    (waitForRecentlyVisitedWidget as Mock).mockResolvedValue(true);
+    (parseRecentlyVisited as Mock).mockResolvedValue([
       {
         id: 's3',
         name: 'S3',
@@ -152,12 +185,12 @@ describe('Content Script', () => {
         source: 'recent'
       }
     ]);
-    (loadSettings as jest.Mock).mockResolvedValue({
+    (loadSettings as Mock).mockResolvedValue({
       favoriteIds: ['ec2'],
       maxServices: 10,
       visualMode: 'light'
     });
-    (mergeServices as jest.Mock).mockReturnValue([
+    (mergeServices as Mock).mockReturnValue([
       {
         id: 'ec2',
         name: 'EC2',
@@ -186,9 +219,9 @@ describe('Content Script', () => {
   });
 
   it('should load from cached storage on non-homepage', async () => {
-    (isAWSConsolePage as jest.Mock).mockReturnValue(true);
-    (isAWSConsoleHomepage as jest.Mock).mockReturnValue(false);
-    (loadServicesFromStorage as jest.Mock).mockReturnValue([
+    (isAWSConsolePage as Mock).mockReturnValue(true);
+    (isAWSConsoleHomepage as Mock).mockReturnValue(false);
+    (loadServicesFromStorage as Mock).mockReturnValue([
       {
         id: 's3',
         name: 'S3',
@@ -197,7 +230,7 @@ describe('Content Script', () => {
         source: 'recent'
       }
     ]);
-    (loadSettings as jest.Mock).mockResolvedValue({
+    (loadSettings as Mock).mockResolvedValue({
       favoriteIds: ['ec2'],
       maxServices: 10,
       visualMode: 'light'
@@ -213,10 +246,10 @@ describe('Content Script', () => {
   });
 
   it('should cap merged services at maxServices', async () => {
-    (isAWSConsolePage as jest.Mock).mockReturnValue(true);
-    (isAWSConsoleHomepage as jest.Mock).mockReturnValue(false);
-    (loadServicesFromStorage as jest.Mock).mockReturnValue(undefined);
-    (loadSettings as jest.Mock).mockResolvedValue({
+    (isAWSConsolePage as Mock).mockReturnValue(true);
+    (isAWSConsoleHomepage as Mock).mockReturnValue(false);
+    (loadServicesFromStorage as Mock).mockReturnValue(undefined);
+    (loadSettings as Mock).mockResolvedValue({
       favoriteIds: ['a', 'b', 'c', 'd', 'e'],
       maxServices: 3,
       visualMode: 'light'
@@ -228,9 +261,9 @@ describe('Content Script', () => {
       { id: 'd', name: 'D', iconUrl: null, consoleUrl: 'https://d.com', source: 'user' },
       { id: 'e', name: 'E', iconUrl: null, consoleUrl: 'https://e.com', source: 'user' }
     ];
-    (mergeServices as jest.Mock).mockReturnValue(fiveServices);
-    (waitForElement as jest.Mock).mockResolvedValue(document.createElement('ol'));
-    (injectServices as jest.Mock).mockResolvedValue(true);
+    (mergeServices as Mock).mockReturnValue(fiveServices);
+    (waitForElement as Mock).mockResolvedValue(document.createElement('ol'));
+    (injectServices as Mock).mockResolvedValue(true);
 
     vi.resetModules();
     await import('../../src/content');
@@ -238,22 +271,24 @@ describe('Content Script', () => {
     await new Promise((resolve) => setTimeout(resolve, 100));
 
     // Should be capped at 3
-    const injectedServices = (injectServices as jest.Mock).mock.calls[0][0];
+    const injectedServices = (injectServices as Mock).mock.calls[0][0];
     expect(injectedServices.length).toBe(3);
   });
 
   it('should write injection status to storage', async () => {
-    (isAWSConsolePage as jest.Mock).mockReturnValue(true);
-    (isAWSConsoleHomepage as jest.Mock).mockReturnValue(false);
-    (loadServicesFromStorage as jest.Mock).mockReturnValue(undefined);
-    (loadSettings as jest.Mock).mockResolvedValue({
+    (isAWSConsolePage as Mock).mockReturnValue(true);
+    (isAWSConsoleHomepage as Mock).mockReturnValue(false);
+    (loadServicesFromStorage as Mock).mockReturnValue(undefined);
+    (loadSettings as Mock).mockResolvedValue({
       favoriteIds: [],
       maxServices: 10,
       visualMode: 'light'
     });
-    (mergeServices as jest.Mock).mockReturnValue([]);
-    (waitForElement as jest.Mock).mockResolvedValue(document.createElement('ol'));
-    (injectServices as jest.Mock).mockResolvedValue(true);
+    (mergeServices as Mock).mockReturnValue([
+      { id: 's3', name: 'S3', iconUrl: null, consoleUrl: 'https://s3.com', source: 'recent' }
+    ]);
+    (waitForElement as Mock).mockResolvedValue(document.createElement('ol'));
+    (injectServices as Mock).mockResolvedValue(true);
 
     vi.resetModules();
     await import('../../src/content');
@@ -264,17 +299,17 @@ describe('Content Script', () => {
   });
 
   it('should write no-native-pin status when injection fails', async () => {
-    (isAWSConsolePage as jest.Mock).mockReturnValue(true);
-    (isAWSConsoleHomepage as jest.Mock).mockReturnValue(false);
-    (loadServicesFromStorage as jest.Mock).mockReturnValue(undefined);
-    (loadSettings as jest.Mock).mockResolvedValue({
+    (isAWSConsolePage as Mock).mockReturnValue(true);
+    (isAWSConsoleHomepage as Mock).mockReturnValue(false);
+    (loadServicesFromStorage as Mock).mockReturnValue(undefined);
+    (loadSettings as Mock).mockResolvedValue({
       favoriteIds: [],
       maxServices: 10,
       visualMode: 'light'
     });
-    (mergeServices as jest.Mock).mockReturnValue([]);
-    (waitForElement as jest.Mock).mockResolvedValue(document.createElement('ol'));
-    (injectServices as jest.Mock).mockResolvedValue(false);
+    (mergeServices as Mock).mockReturnValue([]);
+    (waitForElement as Mock).mockResolvedValue(document.createElement('ol'));
+    (injectServices as Mock).mockResolvedValue(false);
 
     vi.resetModules();
     await import('../../src/content');
@@ -293,10 +328,10 @@ describe('Content Script', () => {
 
     it('should re-render quickbar on non-homepage when cachedServices changes in local storage', async () => {
       vi.resetModules();
-      (isAWSConsolePage as jest.Mock).mockReturnValue(true);
-      (isAWSConsoleHomepage as jest.Mock).mockReturnValue(false);
-      (waitForElement as jest.Mock).mockResolvedValue(document.createElement('ol'));
-      (loadSettings as jest.Mock).mockResolvedValue({
+      (isAWSConsolePage as Mock).mockReturnValue(true);
+      (isAWSConsoleHomepage as Mock).mockReturnValue(false);
+      (waitForElement as Mock).mockResolvedValue(document.createElement('ol'));
+      (loadSettings as Mock).mockResolvedValue({
         favoriteIds: [],
         maxServices: 10,
         visualMode: 'light'
@@ -311,14 +346,14 @@ describe('Content Script', () => {
           source: 'recent'
         }
       ];
-      (loadServicesFromStorage as jest.Mock).mockReturnValue(newServices);
-      (mergeServices as jest.Mock).mockReturnValue(newServices);
+      (loadServicesFromStorage as Mock).mockReturnValue(newServices);
+      (mergeServices as Mock).mockReturnValue(newServices);
 
       await import('../../src/content');
       await new Promise((resolve) => setTimeout(resolve, 50));
-      (injectServices as jest.Mock).mockClear();
+      (injectServices as Mock).mockClear();
 
-      const calls = (browserStorage.onChanged.addListener as jest.Mock).mock.calls;
+      const calls = (browserStorage.onChanged.addListener as Mock).mock.calls;
       const handler = calls[0]?.[0];
       handler(
         { cachedServices: { newValue: { services: newServices, timestamp: Date.now() } } },
@@ -331,22 +366,22 @@ describe('Content Script', () => {
 
     it('should re-render quickbar when userFavorites or maxServices changes in sync storage', async () => {
       vi.resetModules();
-      (isAWSConsolePage as jest.Mock).mockReturnValue(true);
-      (isAWSConsoleHomepage as jest.Mock).mockReturnValue(false);
-      (waitForElement as jest.Mock).mockResolvedValue(document.createElement('ol'));
-      (loadSettings as jest.Mock).mockResolvedValue({
+      (isAWSConsolePage as Mock).mockReturnValue(true);
+      (isAWSConsoleHomepage as Mock).mockReturnValue(false);
+      (waitForElement as Mock).mockResolvedValue(document.createElement('ol'));
+      (loadSettings as Mock).mockResolvedValue({
         favoriteIds: ['s3'],
         maxServices: 10,
         visualMode: 'light'
       });
-      (loadServicesFromStorage as jest.Mock).mockReturnValue([]);
-      (mergeServices as jest.Mock).mockReturnValue([]);
+      (loadServicesFromStorage as Mock).mockReturnValue([]);
+      (mergeServices as Mock).mockReturnValue([]);
 
       await import('../../src/content');
       await new Promise((resolve) => setTimeout(resolve, 50));
-      (injectServices as jest.Mock).mockClear();
+      (injectServices as Mock).mockClear();
 
-      const calls = (browserStorage.onChanged.addListener as jest.Mock).mock.calls;
+      const calls = (browserStorage.onChanged.addListener as Mock).mock.calls;
       const handler = calls[0]?.[0];
       handler({ userFavorites: { newValue: ['s3'] } }, 'sync');
 
@@ -356,17 +391,17 @@ describe('Content Script', () => {
 
     it('should apply visual mode when visualMode changes in sync storage', async () => {
       vi.resetModules();
-      (isAWSConsolePage as jest.Mock).mockReturnValue(true);
-      (isAWSConsoleHomepage as jest.Mock).mockReturnValue(false);
+      (isAWSConsolePage as Mock).mockReturnValue(true);
+      (isAWSConsoleHomepage as Mock).mockReturnValue(false);
 
       await import('../../src/content');
       await new Promise((resolve) => setTimeout(resolve, 50));
-      (applyVisualMode as jest.Mock).mockClear();
+      (applyVisualMode as Mock).mockClear();
       // The real applyVisualMode is async; re-establish the resolved promise
       // the production .catch() handler depends on after module re-import.
-      (applyVisualMode as jest.Mock).mockResolvedValue(undefined);
+      (applyVisualMode as Mock).mockResolvedValue(undefined);
 
-      const calls = (browserStorage.onChanged.addListener as jest.Mock).mock.calls;
+      const calls = (browserStorage.onChanged.addListener as Mock).mock.calls;
       const handler = calls[0]?.[0];
       handler({ visualMode: { newValue: 'dark' } }, 'sync');
 

@@ -18,7 +18,7 @@ import { createServiceLink } from './dom-builder';
  * CSS selectors for finding the quickbar element.
  * Ordered by reliability — data attributes first, structural second.
  */
-const QUICKBAR_SELECTORS = [
+export const QUICKBAR_SELECTORS = [
   'ol[data-rbd-droppable-id="global-nav-favorites-bar-list-edit-mode"]',
   '[data-testid="favorites-bar-list"]',
   'ol[data-rbd-droppable-id*="favorites"]',
@@ -49,17 +49,29 @@ export async function injectServices(
   services: Service[],
   quickbar: HTMLElement | null = null
 ): Promise<boolean> {
-  if (!services || services.length === 0) {
-    return true;
-  }
-
   if (!quickbar) {
+    if (!services || services.length === 0) {
+      return true;
+    }
+
     quickbar = await waitForElement(QUICKBAR_SELECTORS, 10000, 'quickbar');
 
     if (!quickbar) {
       console.error('AWS Favorites Quickbar: Quickbar element not found');
       return false;
     }
+  }
+
+  // Remove previously injected services before adding new ones (also clears stale tiles for an empty list)
+  const existingInjected = quickbar.querySelectorAll(
+    '[data-source="user"], [data-source="recent"]'
+  );
+  for (const element of existingInjected) {
+    element.remove();
+  }
+
+  if (!services || services.length === 0) {
+    return true;
   }
 
   // Extract CSS classes from the first native pinned service
@@ -83,14 +95,6 @@ export async function injectServices(
     (service) => !nativeServiceIds.has(service.id.toLowerCase())
   );
 
-  // Remove previously injected services before adding new ones
-  const existingInjected = quickbar.querySelectorAll(
-    '[data-source="user"], [data-source="recent"]'
-  );
-  for (const element of existingInjected) {
-    element.remove();
-  }
-
   // Inject each service using the extracted CSS template
   for (const service of servicesToInject) {
     const serviceLink = createServiceLink(service, cssClasses);
@@ -110,7 +114,7 @@ export async function injectServices(
  * @returns CSS classes if found, null if no native pinned service exists
  */
 async function getCSSTemplate(quickbar: HTMLElement): Promise<AWSFavoriteClasses | null> {
-  const immediate = extractAWSFavoriteClasses();
+  const immediate = extractAWSFavoriteClasses(quickbar);
   if (immediate) {
     return immediate;
   }

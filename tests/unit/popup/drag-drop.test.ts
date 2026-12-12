@@ -175,7 +175,7 @@ describe('Popup Drag and Drop', () => {
         cancelable: true,
         dataTransfer: new MockDataTransfer()
       }) as any;
-      const preventDefaultSpy = jest.spyOn(event, 'preventDefault');
+      const preventDefaultSpy = vi.spyOn(event, 'preventDefault');
 
       handleDragOver(event);
 
@@ -303,24 +303,21 @@ describe('Popup Drag and Drop', () => {
 
   describe('createDropHandler', () => {
     let currentFavorites: string[];
-    let saveCallback: jest.Mock;
-    let renderCallback: jest.Mock;
-    let errorCallback: jest.Mock;
-    let notifyCallback: jest.Mock;
+    let saveCallback: Mock;
+    let renderCallback: Mock;
+    let errorCallback: Mock;
     let dropHandler: (event: DragEvent) => Promise<boolean>;
 
     beforeEach(() => {
       currentFavorites = ['s3', 'ec2', 'lambda'];
-      saveCallback = jest.fn().mockResolvedValue(undefined);
-      renderCallback = jest.fn();
-      errorCallback = jest.fn();
-      notifyCallback = jest.fn().mockResolvedValue(undefined);
+      saveCallback = vi.fn().mockResolvedValue(undefined);
+      renderCallback = vi.fn();
+      errorCallback = vi.fn();
       dropHandler = createDropHandler(
         currentFavorites,
         saveCallback,
         renderCallback,
-        errorCallback,
-        notifyCallback
+        errorCallback
       );
     });
 
@@ -350,7 +347,7 @@ describe('Popup Drag and Drop', () => {
         dataTransfer: new MockDataTransfer()
       }) as any;
       Object.defineProperty(event, 'currentTarget', { value: targetItem, writable: false });
-      const stopPropagationSpy = jest.spyOn(event, 'stopPropagation');
+      const stopPropagationSpy = vi.spyOn(event, 'stopPropagation');
 
       await dropHandler(event);
 
@@ -487,38 +484,6 @@ describe('Popup Drag and Drop', () => {
       expect(currentFavorites).toEqual(['s3', 'ec2', 'lambda']);
       expect(errorCallback).toHaveBeenCalledWith('Failed to save new order. Please try again.');
       expect(renderCallback).toHaveBeenCalledTimes(1);
-    });
-
-    it('should notify tabs after successful reorder', async () => {
-      const draggedItem = document.createElement('div');
-      draggedItem.classList.add('service-item', 'selected');
-      draggedItem.dataset.serviceId = 's3';
-      document.body.appendChild(draggedItem);
-
-      // Start drag
-      const startEvent = new MockDragEvent('dragstart', {
-        bubbles: true,
-        cancelable: true,
-        dataTransfer: new MockDataTransfer()
-      }) as any;
-      Object.defineProperty(startEvent, 'currentTarget', { value: draggedItem, writable: false });
-      handleDragStart(startEvent);
-
-      const targetItem = document.createElement('div');
-      targetItem.classList.add('service-item', 'selected');
-      targetItem.dataset.serviceId = 'lambda';
-      document.body.appendChild(targetItem);
-
-      const event = new MockDragEvent('drop', {
-        bubbles: true,
-        cancelable: true,
-        dataTransfer: new MockDataTransfer()
-      }) as any;
-      Object.defineProperty(event, 'currentTarget', { value: targetItem, writable: false });
-
-      await dropHandler(event);
-
-      expect(notifyCallback).toHaveBeenCalled();
     });
 
     it('should return false', async () => {

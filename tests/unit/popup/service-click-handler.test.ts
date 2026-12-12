@@ -13,31 +13,31 @@ vi.mock('../../../src/popup/storage');
 vi.mock('../../../src/popup/ui-state');
 
 describe('service-click-handler', () => {
-  let mockIsServiceSelected: jest.Mock;
-  let mockGetCurrentFavorites: jest.Mock;
-  let mockSetCurrentFavorites: jest.Mock;
-  let mockOnFavoritesChanged: jest.Mock;
+  let mockIsServiceSelected: Mock;
+  let mockGetCurrentFavorites: Mock;
+  let mockSetCurrentFavorites: Mock;
+  let mockOnFavoritesChanged: Mock;
 
   beforeEach(() => {
     teardownDOM();
 
     // Setup mocks
-    mockIsServiceSelected = jest.fn();
-    mockGetCurrentFavorites = jest.fn();
-    mockSetCurrentFavorites = jest.fn();
-    mockOnFavoritesChanged = jest.fn();
+    mockIsServiceSelected = vi.fn();
+    mockGetCurrentFavorites = vi.fn();
+    mockSetCurrentFavorites = vi.fn();
+    mockOnFavoritesChanged = vi.fn();
 
     // Mock storage functions
-    (storage.addFavorite as jest.Mock).mockResolvedValue(['ec2']);
-    (storage.removeFavorite as jest.Mock).mockResolvedValue([]);
+    (storage.addFavorite as Mock).mockResolvedValue(['ec2']);
+    (storage.removeFavorite as Mock).mockResolvedValue([]);
 
     // Mock UI state functions
-    (uiState.showStorageWarning as jest.Mock).mockImplementation(() => {});
+    (uiState.showStorageWarning as Mock).mockImplementation(() => {});
   });
 
   afterEach(() => {
     teardownDOM();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('createServiceClickHandler', () => {
@@ -53,7 +53,7 @@ describe('service-click-handler', () => {
     });
 
     it('should add service to favorites when not selected', async () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
 
       mockIsServiceSelected.mockReturnValue(false);
       mockGetCurrentFavorites.mockReturnValue([]);
@@ -71,14 +71,14 @@ describe('service-click-handler', () => {
       expect(storage.addFavorite).toHaveBeenCalledWith('ec2');
       expect(mockSetCurrentFavorites).toHaveBeenCalledWith(['ec2']);
 
-      jest.runAllTimers();
+      vi.runAllTimers();
       expect(mockOnFavoritesChanged).toHaveBeenCalled();
 
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it('should remove service from favorites when selected', async () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
 
       mockIsServiceSelected.mockReturnValue(true);
       mockGetCurrentFavorites.mockReturnValue(['ec2', 's3']);
@@ -96,14 +96,14 @@ describe('service-click-handler', () => {
       expect(storage.removeFavorite).toHaveBeenCalledWith('ec2');
       expect(mockSetCurrentFavorites).toHaveBeenCalledWith(['s3']);
 
-      jest.runAllTimers();
+      vi.runAllTimers();
       expect(mockOnFavoritesChanged).toHaveBeenCalled();
 
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it('should handle case-insensitive service ID matching when removing', async () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
 
       mockIsServiceSelected.mockReturnValue(true);
       mockGetCurrentFavorites.mockReturnValue(['EC2', 's3']);
@@ -120,13 +120,13 @@ describe('service-click-handler', () => {
 
       expect(mockSetCurrentFavorites).toHaveBeenCalledWith(['s3']);
 
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it('should show warning on storage error', async () => {
       mockIsServiceSelected.mockReturnValue(false);
       mockGetCurrentFavorites.mockReturnValue([]);
-      (storage.addFavorite as jest.Mock).mockRejectedValue(new Error('Storage error'));
+      (storage.addFavorite as Mock).mockRejectedValue(new Error('Storage error'));
 
       const handler = createServiceClickHandler(
         mockIsServiceSelected,
@@ -145,11 +145,11 @@ describe('service-click-handler', () => {
     });
 
     it('should not retry automatically in the background after a storage error', async () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
 
       mockIsServiceSelected.mockReturnValue(false);
       mockGetCurrentFavorites.mockReturnValue([]);
-      (storage.addFavorite as jest.Mock).mockRejectedValue(new Error('Storage error'));
+      (storage.addFavorite as Mock).mockRejectedValue(new Error('Storage error'));
 
       const handler = createServiceClickHandler(
         mockIsServiceSelected,
@@ -161,12 +161,12 @@ describe('service-click-handler', () => {
       const event = new MouseEvent('click', { bubbles: true });
       await handler(event, 'ec2');
 
-      jest.advanceTimersByTime(1500);
+      vi.advanceTimersByTime(1500);
       await Promise.resolve();
 
       expect(storage.addFavorite).toHaveBeenCalledTimes(1);
 
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
   });
 });

@@ -90,25 +90,18 @@ export type RenderCallback = () => void;
 export type ErrorCallback = (message: string) => void;
 
 /**
- * Callback function for notifying tabs
- */
-export type NotifyCallback = () => Promise<void>;
-
-/**
  * Creates a drop handler with the necessary callbacks
  * @param currentFavorites - Array of current favorite service IDs (mutable)
  * @param saveCallback - Function to save favorites to storage
  * @param renderCallback - Function to re-render the UI
  * @param errorCallback - Function to display error messages
- * @param notifyCallback - Optional function to notify content scripts of change
  * @returns Drop event handler function
  */
 export function createDropHandler(
   currentFavorites: string[],
   saveCallback: SaveCallback,
   renderCallback: RenderCallback,
-  errorCallback: ErrorCallback,
-  notifyCallback?: NotifyCallback
+  errorCallback: ErrorCallback
 ): (event: DragEvent) => Promise<boolean> {
   return async function handleDrop(event: DragEvent): Promise<boolean> {
     if (event.stopPropagation) {
@@ -143,10 +136,6 @@ export function createDropHandler(
         try {
           await saveCallback(currentFavorites);
           renderCallback();
-
-          if (notifyCallback) {
-            await notifyCallback();
-          }
         } catch (error) {
           console.error('AWS Favorites Quickbar: Error saving reordered favorites', error);
           currentFavorites.splice(0, currentFavorites.length, ...originalOrder);

@@ -32,36 +32,36 @@ build-all: clean build-chrome build-firefox
 dev: clean bundle
 
 # Run tests
-test: clean
-	npx jest
+test:
+	npx vitest run
 
 # Run tests in watch mode
-test-watch: clean
-	npx jest --watch
+test-watch:
+	npx vitest
 
 # Run tests with coverage
-test-coverage: clean
-	npx jest --coverage
+test-coverage:
+	npx vitest run --coverage
 
 # Run tests with verbose output
-test-verbose: clean
-	npx jest --verbose
+test-verbose:
+	npx vitest run --reporter=verbose
 
 # Watch mode for TypeScript compilation
-watch: clean
+watch:
 	npx tsc --watch
 
 # Type check without emitting files
-type-check: clean
-	npx tsc --noEmit
+type-check:
+	npx tsc -p tsconfig.check.json
 
 # Run ESLint
-lint: clean
-	npx eslint src/**/*.ts
+lint:
+	npx eslint src
 
 # Auto-fix ESLint issues
-lint-fix: clean
-	npx eslint src/**/*.ts --fix
+lint-fix:
+	npx eslint src --fix
 
 # Format code with Prettier
 format:
@@ -83,8 +83,9 @@ check-unused:
 check-circular:
 	npx madge --circular --extensions ts src/
 
-# Run all checks (type + lint + format + test)
-check-all: type-check lint format-check test
+# Run all checks (type + lint + format + build + test)
+check-all:
+	npm run check:all
 
 # Run comprehensive security check
 security-check:

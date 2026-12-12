@@ -59,7 +59,5 @@ export interface PipelineExecutionSummary {
   pipelineName: string;
   status: PipelineStatus;
   executionId?: string;
-  startTimeText?: string;
   stages: FormattedStageSummary[];
-  raw?: RawPipelineStateResponse;
 }

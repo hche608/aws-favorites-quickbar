@@ -3,7 +3,7 @@
  * Requirements: 2.6, 10.1, 10.2, 10.6, 11.1, 11.2, 11.3, 11.4
  */
 
-import { storage, getBrowserType } from '../../src/browser-api';
+import { storage } from '../../src/browser-api';
 
 import { setupChromeMocks, setupFirefoxMocks, clearAllBrowserMocks } from '../helpers/mocks';
 
@@ -17,8 +17,6 @@ declare global {
       data?: Record<string, any>;
     }
   }
-
-  var browser: typeof chrome | undefined;
 }
 
 describe('Browser API Compatibility Layer', () => {
@@ -28,7 +26,7 @@ describe('Browser API Compatibility Layer', () => {
       setupChromeMocks();
       // Ensure browser is undefined for Chrome tests
       (globalThis as any).browser = undefined;
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
 
     afterEach(() => {
@@ -97,7 +95,7 @@ describe('Browser API Compatibility Layer', () => {
 
       it('should handle chrome.runtime.lastError on get', async () => {
         (chrome.runtime as any).lastError = { message: 'Storage error' };
-        (chrome.storage.local.get as any) = jest.fn((keys: any, callback: any) => {
+        (chrome.storage.local.get as any) = vi.fn((keys: any, callback: any) => {
           callback({});
         });
 
@@ -108,7 +106,7 @@ describe('Browser API Compatibility Layer', () => {
 
       it('should handle chrome.runtime.lastError on set', async () => {
         (chrome.runtime as any).lastError = { message: 'Storage error' };
-        (chrome.storage.local.set as any) = jest.fn((items: any, callback: any) => {
+        (chrome.storage.local.set as any) = vi.fn((items: any, callback: any) => {
           callback();
         });
 
@@ -157,21 +155,15 @@ describe('Browser API Compatibility Layer', () => {
 
     describe('storage.onChanged', () => {
       it('should add listener to storage.onChanged', () => {
-        const callback = jest.fn();
+        const callback = vi.fn();
         storage.onChanged.addListener(callback);
         expect(chrome.storage.onChanged.addListener).toHaveBeenCalledWith(callback);
       });
 
       it('should remove listener from storage.onChanged', () => {
-        const callback = jest.fn();
+        const callback = vi.fn();
         storage.onChanged.removeListener(callback);
         expect(chrome.storage.onChanged.removeListener).toHaveBeenCalledWith(callback);
-      });
-    });
-
-    describe('getBrowserType', () => {
-      it('should return "chrome" for Chrome environment', () => {
-        expect(getBrowserType()).toBe('chrome');
       });
     });
   });
@@ -182,7 +174,7 @@ describe('Browser API Compatibility Layer', () => {
       setupFirefoxMocks();
       // Ensure chrome is undefined for Firefox tests
       (globalThis as any).chrome = undefined;
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
 
     afterEach(() => {
@@ -275,39 +267,15 @@ describe('Browser API Compatibility Layer', () => {
 
     describe('storage.onChanged', () => {
       it('should add listener to storage.onChanged', () => {
-        const callback = jest.fn();
+        const callback = vi.fn();
         storage.onChanged.addListener(callback);
         expect(browser!.storage.onChanged.addListener).toHaveBeenCalledWith(callback);
       });
 
       it('should remove listener from storage.onChanged', () => {
-        const callback = jest.fn();
+        const callback = vi.fn();
         storage.onChanged.removeListener(callback);
         expect(browser!.storage.onChanged.removeListener).toHaveBeenCalledWith(callback);
-      });
-    });
-
-    describe('getBrowserType', () => {
-      it('should return "firefox" for Firefox environment', () => {
-        expect(getBrowserType()).toBe('firefox');
-      });
-    });
-  });
-
-  describe('Unknown Environment', () => {
-    beforeEach(() => {
-      clearAllBrowserMocks();
-      (globalThis as any).chrome = undefined;
-      (globalThis as any).browser = undefined;
-    });
-
-    afterEach(() => {
-      clearAllBrowserMocks();
-    });
-
-    describe('getBrowserType', () => {
-      it('should return "unknown" when neither chrome nor browser is defined', () => {
-        expect(getBrowserType()).toBe('unknown');
       });
     });
   });

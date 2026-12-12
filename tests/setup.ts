@@ -31,14 +31,12 @@ interface CustomMatchers<R = unknown> {
 }
 
 declare module 'vitest' {
-  interface Assertion<T = any> extends CustomMatchers<T> {}
+  interface Assertion<R = void, T = unknown> extends CustomMatchers<R> {}
   interface AsymmetricMatchersContaining extends CustomMatchers {}
 }
 
 declare global {
-  namespace jest {
-    interface Matchers<R> extends CustomMatchers<R> {}
-  }
+  type Mock = import('vitest').Mock;
 }
 
 // Extend Jest matchers with custom matchers for service elements
@@ -103,13 +101,4 @@ expect.extend({
   ...console,
   error: vi.fn(),
   warn: vi.fn()
-};
-
-// Backwards compatibility alias so tests using jest.* API seamlessly work with vi
-(globalThis as any).jest = {
-  ...vi,
-  isolateModules: (fn: () => void) => {
-    vi.resetModules();
-    fn();
-  }
 };

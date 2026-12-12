@@ -70,6 +70,29 @@ describe('Quickbar Injector', () => {
       expect(result).toBe(true);
     });
 
+    it('should remove previously injected items when given an empty array', async () => {
+      const quickbar = createQuickbarWithNativeFavorite();
+      document.body.appendChild(quickbar);
+
+      await injectServices(
+        [
+          {
+            id: 's3',
+            name: 'S3',
+            iconUrl: '',
+            consoleUrl: 'https://console.aws.amazon.com/s3/home'
+          }
+        ],
+        quickbar
+      );
+      expect(quickbar.querySelectorAll('[data-source]').length).toBe(1);
+
+      const result = await injectServices([], quickbar);
+
+      expect(result).toBe(true);
+      expect(quickbar.querySelectorAll('[data-source]').length).toBe(0);
+    });
+
     it('should return true when services is null', async () => {
       const quickbar = createQuickbarWithNativeFavorite();
       document.body.appendChild(quickbar);

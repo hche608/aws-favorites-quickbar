@@ -32,7 +32,7 @@ describe('DOM Utilities', () => {
 
   afterEach(() => {
     teardownDOM();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     delete (globalThis as any).MutationObserver;
   });
 
@@ -154,61 +154,61 @@ describe('DOM Utilities', () => {
   });
 
   describe('isAWSConsolePage', () => {
-    afterEach(() => jest.restoreAllMocks());
+    afterEach(() => vi.restoreAllMocks());
 
     it('should return true for console.aws.amazon.com hostname', () => {
-      jest.spyOn(domModule.location, 'getHostname').mockReturnValue('console.aws.amazon.com');
+      vi.spyOn(domModule.location, 'getHostname').mockReturnValue('console.aws.amazon.com');
       expect(isAWSConsolePage()).toBe(true);
     });
 
     it('should return true for regional console hostnames', () => {
-      jest
-        .spyOn(domModule.location, 'getHostname')
-        .mockReturnValue('us-west-2.console.aws.amazon.com');
+      vi.spyOn(domModule.location, 'getHostname').mockReturnValue(
+        'us-west-2.console.aws.amazon.com'
+      );
       expect(isAWSConsolePage()).toBe(true);
     });
 
     it('should return false for non-AWS hostnames', () => {
-      jest.spyOn(domModule.location, 'getHostname').mockReturnValue('example.com');
+      vi.spyOn(domModule.location, 'getHostname').mockReturnValue('example.com');
       expect(isAWSConsolePage()).toBe(false);
     });
 
     it('should return false for AWS but non-console hostnames', () => {
-      jest.spyOn(domModule.location, 'getHostname').mockReturnValue('aws.amazon.com');
+      vi.spyOn(domModule.location, 'getHostname').mockReturnValue('aws.amazon.com');
       expect(isAWSConsolePage()).toBe(false);
     });
 
     it('should return false for localhost', () => {
-      jest.spyOn(domModule.location, 'getHostname').mockReturnValue('localhost');
+      vi.spyOn(domModule.location, 'getHostname').mockReturnValue('localhost');
       expect(isAWSConsolePage()).toBe(false);
     });
   });
 
   describe('isAWSConsoleHomepage', () => {
-    afterEach(() => jest.restoreAllMocks());
+    afterEach(() => vi.restoreAllMocks());
 
     it('should return true for root path', () => {
-      jest.spyOn(domModule.location, 'getPathname').mockReturnValue('/');
+      vi.spyOn(domModule.location, 'getPathname').mockReturnValue('/');
       expect(isAWSConsoleHomepage()).toBe(true);
     });
 
     it('should return true for /console/home path', () => {
-      jest.spyOn(domModule.location, 'getPathname').mockReturnValue('/console/home');
+      vi.spyOn(domModule.location, 'getPathname').mockReturnValue('/console/home');
       expect(isAWSConsoleHomepage()).toBe(true);
     });
 
     it('should return false for service-specific paths', () => {
-      jest.spyOn(domModule.location, 'getPathname').mockReturnValue('/s3/home');
+      vi.spyOn(domModule.location, 'getPathname').mockReturnValue('/s3/home');
       expect(isAWSConsoleHomepage()).toBe(false);
     });
 
     it('should return false for /console path without /home', () => {
-      jest.spyOn(domModule.location, 'getPathname').mockReturnValue('/console');
+      vi.spyOn(domModule.location, 'getPathname').mockReturnValue('/console');
       expect(isAWSConsoleHomepage()).toBe(false);
     });
 
     it('should return false for paths with query parameters', () => {
-      jest.spyOn(domModule.location, 'getPathname').mockReturnValue('/ec2/v2/home');
+      vi.spyOn(domModule.location, 'getPathname').mockReturnValue('/ec2/v2/home');
       expect(isAWSConsoleHomepage()).toBe(false);
     });
   });

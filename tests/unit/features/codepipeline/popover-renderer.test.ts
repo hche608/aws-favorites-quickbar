@@ -136,6 +136,20 @@ describe('CodePipeline popover-renderer', () => {
       expect(popover.querySelectorAll('.flow-arrow').length).toBe(2);
     });
 
+    it('escapes the executionId before rendering it', () => {
+      const summary: PipelineExecutionSummary = {
+        pipelineName: 'xss-pipeline',
+        status: 'InProgress',
+        executionId: '<img src=x onerror=alert(1)>',
+        stages: []
+      };
+
+      const popover = renderPipelinePopover(targetElement, summary);
+
+      expect(popover.querySelector('img')).toBeNull();
+      expect(popover.textContent).toContain('<img src');
+    });
+
     it('positions the popover above if near bottom of viewport', () => {
       const bottomTarget = document.createElement('div');
       // Near bottom of 800px window
@@ -174,6 +188,14 @@ describe('CodePipeline popover-renderer', () => {
       expect(errorPopover.innerHTML).not.toContain('<script>boom</script>');
       expect(errorPopover.innerHTML).toContain('&lt;bad-pipeline&gt;');
       expect(errorPopover.innerHTML).toContain('&lt;script&gt;boom&lt;/script&gt;');
+
+      const maliciousStatus = renderPipelinePopover(targetElement, {
+        pipelineName: 'status-pipeline',
+        status: '<img src=x onerror=alert(1)>' as never,
+        stages: []
+      });
+      expect(maliciousStatus.querySelector('img')).toBeNull();
+      expect(maliciousStatus.textContent).toContain('<img src=x onerror=alert(1)>');
     });
   });
 

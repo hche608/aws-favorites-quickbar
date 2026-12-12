@@ -27,7 +27,7 @@ describe('User Favorites Ordering Property Tests', () => {
     clearChromeMocks();
     clearGlobalNamespace();
     teardownDOM();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('Property 7: User favorites ordering priority', () => {

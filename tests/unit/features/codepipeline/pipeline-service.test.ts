@@ -12,6 +12,9 @@ import type {
   StageState
 } from '../../../../src/features/codepipeline/types';
 
+// Captured before any test replaces window.location.
+const JSDOM_ORIGIN = window.location.origin;
+
 describe('CodePipeline pipeline-service', () => {
   beforeEach(() => {
     clearPipelineCache();
@@ -239,6 +242,11 @@ describe('CodePipeline pipeline-service', () => {
 
   describe('fetchPipelineExecutionState with 15s caching', () => {
     it('caches response and avoids second network call within 15 seconds', async () => {
+      // jsdom's postMessage target-origin check uses its own internal origin.
+      // Earlier region tests replace window.location; restore a matching origin for the bridge.
+      delete (window as any).location;
+      (window as any).location = new URL(JSDOM_ORIGIN);
+
       const mockRaw: RawPipelineStateResponse = {
         pipelineName: 'cached-pipeline',
         stageStates: [

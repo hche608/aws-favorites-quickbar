@@ -19,8 +19,8 @@ vi.mock('../../../src/popup/ui-state');
 
 describe('service-list-renderer', () => {
   let serviceListElement: HTMLElement;
-  let mockOnServiceClick: jest.Mock;
-  let mockOnRenderComplete: jest.Mock;
+  let mockOnServiceClick: Mock;
+  let mockOnRenderComplete: Mock;
 
   const mockServices: Service[] = [
     {
@@ -55,11 +55,11 @@ describe('service-list-renderer', () => {
     setupDOM('<div id="serviceList"></div>');
     serviceListElement = document.getElementById('serviceList')!;
 
-    mockOnServiceClick = jest.fn();
-    mockOnRenderComplete = jest.fn();
+    mockOnServiceClick = vi.fn();
+    mockOnRenderComplete = vi.fn();
 
     // Mock createServiceItem to return actual DOM elements
-    (serviceItem.createServiceItem as jest.Mock).mockImplementation(
+    (serviceItem.createServiceItem as Mock).mockImplementation(
       (service, isSelected, isDraggable) => {
         const item = document.createElement('div');
         item.className = 'service-item';
@@ -72,21 +72,21 @@ describe('service-list-renderer', () => {
     );
 
     // Mock drag-drop functions
-    (dragDrop.createDropHandler as jest.Mock).mockReturnValue(jest.fn());
-    (dragDrop.handleDragStart as jest.Mock).mockImplementation(() => {});
-    (dragDrop.handleDragEnd as jest.Mock).mockImplementation(() => {});
-    (dragDrop.handleDragOver as jest.Mock).mockImplementation(() => {});
-    (dragDrop.handleDragEnter as jest.Mock).mockImplementation(() => {});
-    (dragDrop.handleDragLeave as jest.Mock).mockImplementation(() => {});
+    (dragDrop.createDropHandler as Mock).mockReturnValue(vi.fn());
+    (dragDrop.handleDragStart as Mock).mockImplementation(() => {});
+    (dragDrop.handleDragEnd as Mock).mockImplementation(() => {});
+    (dragDrop.handleDragOver as Mock).mockImplementation(() => {});
+    (dragDrop.handleDragEnter as Mock).mockImplementation(() => {});
+    (dragDrop.handleDragLeave as Mock).mockImplementation(() => {});
 
     // Mock storage and UI state
-    (storage.saveUserFavorites as jest.Mock).mockResolvedValue(undefined);
-    (uiState.showStorageWarning as jest.Mock).mockImplementation(() => {});
+    (storage.saveFavoriteOrder as Mock).mockResolvedValue(undefined);
+    (uiState.showStorageWarning as Mock).mockImplementation(() => {});
   });
 
   afterEach(() => {
     teardownDOM();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('isServiceSelected', () => {
@@ -103,6 +103,10 @@ describe('service-list-renderer', () => {
     it('should be case-insensitive', () => {
       const result = isServiceSelected('EC2', ['ec2', 's3']);
       expect(result).toBe(true);
+    });
+
+    it('should treat canonical aliases as the same favorite', () => {
+      expect(isServiceSelected('dynamodbv2', ['dynamodb'])).toBe(true);
     });
 
     it('should handle empty favorites array', () => {
@@ -152,7 +156,7 @@ describe('service-list-renderer', () => {
         mockOnServiceClick
       );
 
-      const items = serviceListElement.querySelectorAll('.service-item');
+      const items = serviceListElement.querySelectorAll<HTMLElement>('.service-item');
       expect(items[0].dataset.serviceId).toBe('s3');
       expect(items[1].dataset.serviceId).toBe('ec2');
     });
@@ -232,19 +236,18 @@ describe('service-list-renderer', () => {
 
       expect(dragDrop.createDropHandler).toHaveBeenCalledWith(
         currentFavorites,
-        storage.saveUserFavorites,
+        storage.saveFavoriteOrder,
         expect.any(Function),
-        uiState.showStorageWarning,
-        undefined
+        uiState.showStorageWarning
       );
     });
 
     it('should pass drag handlers to favorite items', () => {
       renderServiceList(serviceListElement, mockServices, ['ec2'], '', mockOnServiceClick);
 
-      const favoriteCall = (serviceItem.createServiceItem as jest.Mock).mock.calls.find(
+      const favoriteCall = (serviceItem.createServiceItem as Mock).mock.calls.find(
         (call) => call[0].id === 'ec2'
-      );
+      )!;
 
       expect(favoriteCall[3]).toHaveProperty('onDragStart');
       expect(favoriteCall[3]).toHaveProperty('onDragEnd');
@@ -258,9 +261,9 @@ describe('service-list-renderer', () => {
     it('should pass only click handler to non-favorite items', () => {
       renderServiceList(serviceListElement, mockServices, ['ec2'], '', mockOnServiceClick);
 
-      const nonFavoriteCall = (serviceItem.createServiceItem as jest.Mock).mock.calls.find(
+      const nonFavoriteCall = (serviceItem.createServiceItem as Mock).mock.calls.find(
         (call) => call[0].id === 's3'
-      );
+      )!;
 
       expect(nonFavoriteCall[3]).toHaveProperty('onClick');
       expect(nonFavoriteCall[3]).not.toHaveProperty('onDragStart');
@@ -318,7 +321,7 @@ describe('service-list-renderer', () => {
 
       renderServiceList(serviceListElement, services, ['s3', 'ec2'], '', mockOnServiceClick);
 
-      const items = serviceListElement.querySelectorAll('.service-item');
+      const items = serviceListElement.querySelectorAll<HTMLElement>('.service-item');
       expect(items[0].dataset.serviceId).toBe('s3');
       expect(items[1].dataset.serviceId).toBe('EC2');
     });
@@ -327,12 +330,10 @@ describe('service-list-renderer', () => {
       let dropHandlerCallback: Function | null = null;
 
       // Capture the callback passed to createDropHandler
-      (dragDrop.createDropHandler as jest.Mock).mockImplementation(
-        (favorites, save, callback, warn) => {
-          dropHandlerCallback = callback;
-          return jest.fn();
-        }
-      );
+      (dragDrop.createDropHandler as Mock).mockImplementation((favorites, save, callback, warn) => {
+        dropHandlerCallback = callback;
+        return vi.fn();
+      });
 
       renderServiceList(serviceListElement, mockServices, ['ec2'], '', mockOnServiceClick);
 
@@ -341,7 +342,7 @@ describe('service-list-renderer', () => {
 
       // Call the callback to trigger re-render
       if (dropHandlerCallback) {
-        dropHandlerCallback();
+        (dropHandlerCallback as () => void)();
       }
 
       // Verify renderServiceList was called again (re-render)

@@ -13,6 +13,21 @@ import { Service, VisualMode, STORAGE_DEFAULTS } from '../types';
 import { storage } from '../browser-api';
 
 /**
+ * Serializes read-modify-write operations on user favorites so concurrent
+ * add/remove calls cannot overwrite each other.
+ */
+let writeQueue: Promise<unknown> = Promise.resolve();
+
+function serialized<T>(operation: () => Promise<T>): Promise<T> {
+  const result = writeQueue.then(operation, operation);
+  writeQueue = result.then(
+    () => undefined,
+    () => undefined
+  );
+  return result;
+}
+
+/**
  * Loads user favorites from sync storage.
  *
  * Returns undefined if no favorites have been saved yet (first launch).
@@ -32,32 +47,25 @@ export async function loadUserFavorites(): Promise<string[] | undefined> {
 }
 
 /**
- * Saves user favorites to sync storage
- * @param favorites - Array of service IDs to save
- * @throws Error if storage write fails
- */
-export async function saveUserFavorites(favorites: string[]): Promise<void> {
-  await storage.sync.set({ userFavorites: favorites });
-}
-
-/**
  * Adds a service to user favorites
  * @param serviceId - Service ID to add
  * @returns Promise resolving to updated favorites array
  * @throws Error if storage operations fail
  */
 export async function addFavorite(serviceId: string): Promise<string[]> {
-  const stored = await loadUserFavorites();
-  const favorites = stored === undefined ? [...STORAGE_DEFAULTS.userFavorites] : stored;
+  return serialized(async () => {
+    const stored = await loadUserFavorites();
+    const favorites = stored === undefined ? [...STORAGE_DEFAULTS.userFavorites] : stored;
 
-  const exists = favorites.some((id) => id.toLowerCase() === serviceId.toLowerCase());
+    const exists = favorites.some((id) => id.toLowerCase() === serviceId.toLowerCase());
 
-  if (!exists) {
-    favorites.push(serviceId);
-    await saveUserFavorites(favorites);
-  }
+    if (!exists) {
+      favorites.push(serviceId);
+      await storage.sync.set({ userFavorites: favorites });
+    }
 
-  return favorites;
+    return favorites;
+  });
 }
 
 /**
@@ -67,13 +75,15 @@ export async function addFavorite(serviceId: string): Promise<string[]> {
  * @throws Error if storage operations fail
  */
 export async function removeFavorite(serviceId: string): Promise<string[]> {
-  const stored = await loadUserFavorites();
-  const favorites = stored === undefined ? [...STORAGE_DEFAULTS.userFavorites] : stored;
+  return serialized(async () => {
+    const stored = await loadUserFavorites();
+    const favorites = stored === undefined ? [...STORAGE_DEFAULTS.userFavorites] : stored;
 
-  const updated = favorites.filter((id) => id.toLowerCase() !== serviceId.toLowerCase());
+    const updated = favorites.filter((id) => id.toLowerCase() !== serviceId.toLowerCase());
 
-  await saveUserFavorites(updated);
-  return updated;
+    await storage.sync.set({ userFavorites: updated });
+    return updated;
+  });
 }
 
 /**
@@ -171,6 +181,26 @@ export async function loadVisualMode(): Promise<VisualMode | undefined> {
  */
 export async function saveVisualMode(mode: VisualMode): Promise<void> {
   await storage.sync.set({ visualMode: mode });
+}
+
+/**
+ * Saves a drag-and-drop ordering without dropping favorites added concurrently.
+ * The stored array is re-read inside the write queue, then reordered to match the
+ * supplied ids; ids not in the dragged snapshot keep their relative position after it.
+ */
+export async function saveFavoriteOrder(orderedIds: string[]): Promise<void> {
+  return serialized(async () => {
+    const stored = (await loadUserFavorites()) ?? [];
+    const storedByLowerId = new Map(stored.map((id) => [id.toLowerCase(), id]));
+    const orderedLowerIds = new Set(orderedIds.map((id) => id.toLowerCase()));
+
+    const ordered = orderedIds
+      .map((id) => storedByLowerId.get(id.toLowerCase()))
+      .filter((id): id is string => id !== undefined);
+    const remaining = stored.filter((id) => !orderedLowerIds.has(id.toLowerCase()));
+
+    await storage.sync.set({ userFavorites: [...ordered, ...remaining] });
+  });
 }
 
 /**

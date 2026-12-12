@@ -22,6 +22,11 @@ export function showErrorState(
     errorStateElement.style.display = 'block';
     serviceListElement.style.display = 'none';
 
+    const emptyStateElement = document.getElementById('emptyState');
+    if (emptyStateElement) {
+      emptyStateElement.style.display = 'none';
+    }
+
     if (message) {
       const errorMessageElement = errorStateElement.querySelector('.error-message');
       if (errorMessageElement) {
@@ -45,6 +50,9 @@ export function updateEmptyState(
   currentFavorites: string[],
   searchValue: string
 ): void {
+  if (document.getElementById('errorState')?.style.display === 'block') {
+    return;
+  }
   if (currentFavorites.length === 0 && searchValue.trim() === '') {
     emptyStateElement.style.display = 'block';
   } else {

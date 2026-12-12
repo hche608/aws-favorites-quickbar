@@ -33,7 +33,9 @@ function clearDismissTimer(): void {
 }
 
 function isInsideActiveContext(target: Node | null): boolean {
-  if (!target) return false;
+  if (!target) {
+    return false;
+  }
   if (activeState) {
     if (activeState.element.contains(target) || activeState.container.contains(target)) {
       return true;
@@ -47,7 +49,9 @@ function isInsideActiveContext(target: Node | null): boolean {
  * Checks if the current page is an AWS CodePipeline console list or overview page.
  */
 export function isCodePipelinePage(): boolean {
-  if (typeof window === 'undefined' || !window.location) return false;
+  if (typeof window === 'undefined' || !window.location) {
+    return false;
+  }
   const { hostname, pathname } = window.location;
   return (
     hostname.endsWith('.console.aws.amazon.com') &&
@@ -62,14 +66,20 @@ export function parsePipelineFromLink(
   anchor: HTMLAnchorElement
 ): { pipelineName: string; region: string } | null {
   const href = anchor.getAttribute('href') || anchor.href || '';
-  if (!href) return null;
+  if (!href) {
+    return null;
+  }
 
   // Pattern: /codesuite/codepipeline/pipelines/<pipelineName>(/view)?
   const match = href.match(/\/codesuite\/codepipeline\/pipelines\/([^/?#]+)/);
-  if (!match || !match[1]) return null;
+  if (!match || !match[1]) {
+    return null;
+  }
 
   const rawName = match[1];
-  if (['pipelines', 'new', 'actions'].includes(rawName)) return null;
+  if (['pipelines', 'new', 'actions'].includes(rawName)) {
+    return null;
+  }
 
   const pipelineName = decodeURIComponent(rawName);
 
@@ -91,10 +101,14 @@ export function parsePipelineFromLink(
  * Handles mouseover event delegation with popover interactivity support.
  */
 function handleMouseOver(event: MouseEvent): void {
-  if (!isCodePipelinePage()) return;
+  if (!isCodePipelinePage()) {
+    return;
+  }
 
   const target = event.target as HTMLElement | null;
-  if (!target) return;
+  if (!target) {
+    return;
+  }
 
   // If hovering inside the popover or active link/container, maintain active state
   if (isInsideActiveContext(target)) {
@@ -103,10 +117,14 @@ function handleMouseOver(event: MouseEvent): void {
   }
 
   const anchor = target.closest<HTMLAnchorElement>('a[href*="/codesuite/codepipeline/pipelines/"]');
-  if (!anchor) return;
+  if (!anchor) {
+    return;
+  }
 
   const parsed = parsePipelineFromLink(anchor);
-  if (!parsed) return;
+  if (!parsed) {
+    return;
+  }
 
   const container = (anchor.closest('tr') as HTMLElement | null) || anchor;
 
@@ -173,7 +191,9 @@ export function cancelHover(): void {
  * Handles mouseout event delegation with debounce buffer for popover bridging.
  */
 function handleMouseOut(event: MouseEvent): void {
-  if (!activeState && !document.getElementById(POPOVER_ID)) return;
+  if (!activeState && !document.getElementById(POPOVER_ID)) {
+    return;
+  }
 
   const related = event.relatedTarget as Node | null;
   if (isInsideActiveContext(related)) {
@@ -193,7 +213,9 @@ function handleKeyDown(event: KeyboardEvent): void {
 }
 
 function handleScroll(event: Event): void {
-  if (!activeState && !document.getElementById(POPOVER_ID)) return;
+  if (!activeState && !document.getElementById(POPOVER_ID)) {
+    return;
+  }
   const target = event.target;
   const popover = document.getElementById(POPOVER_ID);
   if (popover && target instanceof Node && popover.contains(target)) {
@@ -203,7 +225,9 @@ function handleScroll(event: Event): void {
 }
 
 function handleClick(event: MouseEvent): void {
-  if (!activeState && !document.getElementById(POPOVER_ID)) return;
+  if (!activeState && !document.getElementById(POPOVER_ID)) {
+    return;
+  }
   const target = event.target;
   const popover = document.getElementById(POPOVER_ID);
   if (popover && target instanceof Node && popover.contains(target)) {

@@ -65,7 +65,7 @@ describe('Error Scenarios Integration Tests', () => {
     clearChromeMocks();
     clearGlobalNamespace();
     teardownDOM();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('Explicit error handling', () => {
@@ -124,9 +124,9 @@ describe('Error Scenarios Integration Tests', () => {
       expect(injectedItems.length).toBe(0);
     });
 
-    it('should throw when localStorage write fails in saveServicesToStorage', () => {
+    it('should not throw when localStorage write fails in saveServicesToStorage', () => {
       const originalSetItem = Storage.prototype.setItem;
-      Storage.prototype.setItem = jest.fn(() => {
+      Storage.prototype.setItem = vi.fn(() => {
         throw new Error('QuotaExceededError');
       });
 
@@ -140,11 +140,14 @@ describe('Error Scenarios Integration Tests', () => {
         }
       ];
 
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
       expect(() => {
         window.AWSFavoritesQuickbar.saveServicesToStorage(services);
-      }).toThrow('QuotaExceededError');
+      }).not.toThrow('QuotaExceededError');
 
       Storage.prototype.setItem = originalSetItem;
+      warnSpy.mockRestore();
     });
 
     it('should return undefined from loadUserFavorites when storage is empty', async () => {

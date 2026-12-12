@@ -23,31 +23,55 @@ interface StorageDataWithTimestamp {
 }
 
 /**
- * Saves services to both localStorage and browser.storage.local
+ * Saves services to browser.storage.local and, best-effort, to localStorage.
+ * localStorage is an optional fast cache: quota or security failures do not break persistence.
  * @param services - Array of services to save
- * @throws Error if localStorage write fails
  */
 export function saveServicesToStorage(services: Service[]): void {
   const data: StorageDataWithTimestamp = {
     services: services,
     timestamp: Date.now()
   };
-  localStorage.setItem('awsFavoritesQuickbar_services', JSON.stringify(data));
 
   storage.local.set({ cachedServices: data }).catch((err: Error) => {
     console.error('AWS Favorites Quickbar: Error saving to browser.storage', err);
   });
+
+  try {
+    localStorage.setItem('awsFavoritesQuickbar_services', JSON.stringify(data));
+  } catch (err) {
+    console.warn('AWS Favorites Quickbar: localStorage cache unavailable', err);
+  }
 }
 
 /**
- * Loads services from localStorage.
+ * Loads services from browser.storage.local, falling back to the localStorage cache.
  *
- * Returns undefined if no cached services exist, or if stored data cannot be read/parsed.
- * Returns the service array if cached data exists.
+ * browser.storage.local is authoritative because it is also what the popup reads;
+ * localStorage is only a fallback for contexts where the extension storage is empty.
  *
- * @returns Array of services, or undefined if no valid cached data exists
+ * @returns Promise resolving to an array of services, or undefined if no valid cached data exists
  */
-export function loadServicesFromStorage(): Service[] | undefined {
+export async function loadServicesFromStorage(): Promise<Service[] | undefined> {
+  try {
+    const result = await storage.local.get(['cachedServices']);
+    if (result?.cachedServices?.services && Array.isArray(result.cachedServices.services)) {
+      return result.cachedServices.services as Service[];
+    }
+  } catch (err) {
+    console.warn(
+      'AWS Favorites Quickbar: extension storage unavailable, using localStorage cache',
+      err
+    );
+  }
+
+  return loadLocalStorageServices();
+}
+
+/**
+ * Reads the legacy localStorage cache. Returns undefined on missing or malformed data.
+ */
+function loadLocalStorageServices(): Service[] | undefined {
   try {
     const stored = localStorage.getItem('awsFavoritesQuickbar_services');
 

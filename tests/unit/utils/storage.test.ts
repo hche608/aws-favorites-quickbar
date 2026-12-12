@@ -46,16 +46,17 @@ describe('Storage Utilities', () => {
     setupChromeMocks();
     setupFirefoxMocks();
     localStorage.clear();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     // Reset the mock to return a proper Promise
-    (mockBrowserStorage.local.set as jest.Mock).mockResolvedValue(undefined);
-    (mockBrowserStorage.sync.get as jest.Mock).mockResolvedValue({});
+    (mockBrowserStorage.local.set as Mock).mockResolvedValue(undefined);
+    (mockBrowserStorage.local.get as Mock).mockResolvedValue({});
+    (mockBrowserStorage.sync.get as Mock).mockResolvedValue({});
   });
 
   afterEach(() => {
     clearAllBrowserMocks();
     localStorage.clear();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('saveServicesToStorage', () => {
@@ -117,10 +118,8 @@ describe('Storage Utilities', () => {
     });
 
     it('should log error when browser.storage write fails', async () => {
-      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      (mockBrowserStorage.local.set as jest.Mock).mockRejectedValue(
-        new Error('Browser storage error')
-      );
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      (mockBrowserStorage.local.set as Mock).mockRejectedValue(new Error('Browser storage error'));
 
       const services: Service[] = [
         {
@@ -144,10 +143,11 @@ describe('Storage Utilities', () => {
       consoleSpy.mockRestore();
     });
 
-    it('should throw when localStorage write fails', () => {
-      jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    it('should not throw when localStorage write fails and still write browser storage', () => {
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
         throw new Error('Storage quota exceeded');
       });
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
       const services: Service[] = [
         {
@@ -158,80 +158,132 @@ describe('Storage Utilities', () => {
         }
       ];
 
-      expect(() => saveServicesToStorage(services)).toThrow('Storage quota exceeded');
+      expect(() => saveServicesToStorage(services)).not.toThrow();
 
-      jest.restoreAllMocks();
+      expect(mockBrowserStorage.local.set).toHaveBeenCalledWith(
+        expect.objectContaining({
+          cachedServices: expect.objectContaining({ services })
+        })
+      );
+      expect(warnSpy).toHaveBeenCalledWith(
+        'AWS Favorites Quickbar: localStorage cache unavailable',
+        expect.any(Error)
+      );
+
+      vi.restoreAllMocks();
     });
   });
 
   describe('loadServicesFromStorage', () => {
-    it('should load services from localStorage', () => {
-      const services: Service[] = [
-        {
-          id: 's3',
-          name: 'S3',
-          iconUrl: 'https://example.com/s3.png',
-          consoleUrl: 'https://console.aws.amazon.com/s3'
-        },
-        {
-          id: 'ec2',
-          name: 'EC2',
-          iconUrl: 'https://example.com/ec2.png',
-          consoleUrl: 'https://console.aws.amazon.com/ec2'
-        }
-      ];
-      const data = { services, timestamp: Date.now() };
-      localStorage.setItem('awsFavoritesQuickbar_services', JSON.stringify(data));
+    const legacyServices: Service[] = [
+      {
+        id: 's3',
+        name: 'S3',
+        iconUrl: 'https://example.com/s3.png',
+        consoleUrl: 'https://console.aws.amazon.com/s3'
+      },
+      {
+        id: 'ec2',
+        name: 'EC2',
+        iconUrl: 'https://example.com/ec2.png',
+        consoleUrl: 'https://console.aws.amazon.com/ec2'
+      }
+    ];
 
-      const result = loadServicesFromStorage();
+    it('should fall back to localStorage when browser storage is empty', async () => {
+      localStorage.setItem(
+        'awsFavoritesQuickbar_services',
+        JSON.stringify({ services: legacyServices, timestamp: Date.now() })
+      );
 
-      expect(result).toEqual(services);
+      const result = await loadServicesFromStorage();
+
+      expect(result).toEqual(legacyServices);
     });
 
-    it('should return undefined when no data exists', () => {
-      const result = loadServicesFromStorage();
+    it('should prefer browser.storage.local over a stale localStorage cache', async () => {
+      const freshServices: Service[] = [
+        {
+          id: 'lambda',
+          name: 'Lambda',
+          iconUrl: null,
+          consoleUrl: 'https://console.aws.amazon.com/lambda'
+        }
+      ];
+      localStorage.setItem(
+        'awsFavoritesQuickbar_services',
+        JSON.stringify({ services: legacyServices, timestamp: Date.now() })
+      );
+      (mockBrowserStorage.local.get as Mock).mockResolvedValue({
+        cachedServices: { services: freshServices, timestamp: Date.now() }
+      });
+
+      const result = await loadServicesFromStorage();
+
+      expect(result).toEqual(freshServices);
+    });
+
+    it('should fall back to localStorage when browser storage read rejects', async () => {
+      localStorage.setItem(
+        'awsFavoritesQuickbar_services',
+        JSON.stringify({ services: legacyServices, timestamp: Date.now() })
+      );
+      (mockBrowserStorage.local.get as Mock).mockRejectedValue(new Error('Storage error'));
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      await expect(loadServicesFromStorage()).resolves.toEqual(legacyServices);
+      expect(warnSpy).toHaveBeenCalledWith(
+        'AWS Favorites Quickbar: extension storage unavailable, using localStorage cache',
+        expect.any(Error)
+      );
+
+      warnSpy.mockRestore();
+    });
+
+    it('should return undefined when no data exists', async () => {
+      const result = await loadServicesFromStorage();
 
       expect(result).toBeUndefined();
     });
 
-    it('should return undefined when data is invalid JSON', () => {
+    it('should return undefined when data is invalid JSON', async () => {
       localStorage.setItem('awsFavoritesQuickbar_services', 'invalid json {');
 
-      expect(loadServicesFromStorage()).toBeUndefined();
+      expect(await loadServicesFromStorage()).toBeUndefined();
     });
 
-    it('should return undefined when localStorage.getItem throws', () => {
-      jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    it('should return undefined when localStorage.getItem throws', async () => {
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
         throw new Error('SecurityError');
       });
 
-      expect(loadServicesFromStorage()).toBeUndefined();
-      jest.restoreAllMocks();
+      expect(await loadServicesFromStorage()).toBeUndefined();
+      vi.restoreAllMocks();
     });
 
-    it('should return undefined when services property is missing', () => {
+    it('should return undefined when services property is missing', async () => {
       const data = { timestamp: Date.now() };
       localStorage.setItem('awsFavoritesQuickbar_services', JSON.stringify(data));
 
-      const result = loadServicesFromStorage();
+      const result = await loadServicesFromStorage();
 
       expect(result).toBeUndefined();
     });
 
-    it('should return undefined when services is not an array', () => {
+    it('should return undefined when services is not an array', async () => {
       const data = { services: 'not-an-array', timestamp: Date.now() };
       localStorage.setItem('awsFavoritesQuickbar_services', JSON.stringify(data));
 
-      const result = loadServicesFromStorage();
+      const result = await loadServicesFromStorage();
 
       expect(result).toBeUndefined();
     });
 
-    it('should return undefined when services is null', () => {
+    it('should return undefined when services is null', async () => {
       const data = { services: null, timestamp: Date.now() };
       localStorage.setItem('awsFavoritesQuickbar_services', JSON.stringify(data));
 
-      const result = loadServicesFromStorage();
+      const result = await loadServicesFromStorage();
 
       expect(result).toBeUndefined();
     });
@@ -240,7 +292,7 @@ describe('Storage Utilities', () => {
   describe('loadUserFavorites', () => {
     it('should return stored favorites when they exist', async () => {
       const favorites = ['dynamodb', 'rds'];
-      (mockBrowserStorage.sync.get as jest.Mock).mockResolvedValue({ userFavorites: favorites });
+      (mockBrowserStorage.sync.get as Mock).mockResolvedValue({ userFavorites: favorites });
 
       const result = await loadUserFavorites();
 
@@ -249,7 +301,7 @@ describe('Storage Utilities', () => {
     });
 
     it('should return undefined when no favorites exist (first launch)', async () => {
-      (mockBrowserStorage.sync.get as jest.Mock).mockResolvedValue({});
+      (mockBrowserStorage.sync.get as Mock).mockResolvedValue({});
 
       const result = await loadUserFavorites();
 
@@ -257,7 +309,7 @@ describe('Storage Utilities', () => {
     });
 
     it('should throw when storage fails', async () => {
-      (mockBrowserStorage.sync.get as jest.Mock).mockRejectedValue(new Error('Storage error'));
+      (mockBrowserStorage.sync.get as Mock).mockRejectedValue(new Error('Storage error'));
 
       await expect(loadUserFavorites()).rejects.toThrow('Storage error');
     });

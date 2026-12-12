@@ -249,7 +249,7 @@ describe('recently-visited-parser', () => {
 
       const services = await parseRecentlyVisited();
       expect(services.length).toBe(2);
-      expect(services[0].id).toBe('dynamodb');
+      expect(services[0].id).toBe('dynamodbv2');
       expect(services[1].id).toBe('sqs');
     });
 

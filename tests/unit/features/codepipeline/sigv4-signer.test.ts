@@ -43,6 +43,43 @@ describe('CodePipeline sigv4-signer', () => {
     ).rejects.toThrow('Missing AWS credentials for SigV4 signing');
   });
 
+  // Known-answer vector: the canonical request construction below was manually
+  // cross-checked against the AWS SigV4 documentation on 2026-12-12. If the
+  // canonical headers (including their trailing newlines) change, this signature
+  // changes and the test fails — which is exactly the production 403 we want to catch.
+  it('produces the exact known-answer signature for a frozen clock', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-12T00:00:00Z'));
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ pipelineName: 'my-pipe', stageStates: [] })
+    });
+    globalThis.fetch = fetchMock;
+
+    try {
+      await executeCodePipelineApi(
+        {
+          AccessKeyId: 'AKIAIOSFODNN7EXAMPLE',
+          SecretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'
+        },
+        'GetPipelineState',
+        { name: 'my-pipe' },
+        'us-west-2'
+      );
+
+      const [, init] = fetchMock.mock.calls[0];
+      const headers = init.headers as Record<string, string>;
+      expect(headers['X-Amz-Date']).toBe('20261212T000000Z');
+      expect(headers['Authorization']).toContain(
+        'Signature=7e534bf09b3be1913dd1038e552656baa28be8dfbb626e85ac3a272861834c97'
+      );
+      expect(headers['Authorization']).toMatch(/Signature=[0-9a-f]{64}$/);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('signs canonical headers and posts to regional CodePipeline endpoint without session token', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,

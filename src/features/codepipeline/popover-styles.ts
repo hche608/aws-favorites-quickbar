@@ -7,7 +7,9 @@ let beamPropertyRegistered = false;
  * Registers --beam-angle as an angle custom property via CSS.registerProperty if available.
  */
 export function registerBeamProperty(): void {
-  if (beamPropertyRegistered) return;
+  if (beamPropertyRegistered) {
+    return;
+  }
   if (typeof window !== 'undefined' && window.CSS && typeof CSS.registerProperty === 'function') {
     try {
       CSS.registerProperty({
@@ -29,7 +31,9 @@ export function registerBeamProperty(): void {
  */
 export function ensurePopoverStyles(dark: boolean, accentColor = '#0972d3'): void {
   registerBeamProperty();
-  if (typeof document === 'undefined') return;
+  if (typeof document === 'undefined') {
+    return;
+  }
 
   let styleEl = document.getElementById(POPOVER_STYLESHEET_ID) as HTMLStyleElement | null;
   if (!styleEl) {

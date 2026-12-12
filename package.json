@@ -23,15 +23,15 @@
     "test:firefox": "make build-firefox && playwright test tests/e2e/firefox*.spec.ts --browser=firefox",
     "preview:firefox": "make build-firefox && open -a Firefox \"file://$(pwd)/dist/firefox/popup.html\"",
     "run:firefox": "make build-firefox && npx web-ext run --source-dir dist/firefox",
-    "lint": "eslint src/**/*.ts",
-    "lint:fix": "eslint src/**/*.ts --fix",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
     "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"scripts/**/*.ts\" \"*.mjs\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\" \"scripts/**/*.ts\" \"*.mjs\"",
-    "type-check": "tsc --noEmit",
+    "type-check": "tsc -p tsconfig.check.json",
     "audit": "npm audit",
     "check:unused": "npx ts-prune",
     "check:circular": "npx madge --circular --extensions ts src/",
-    "check:all": "npm run type-check && npm run lint && npm run format:check && npm test && npm run test:firefox",
+    "check:all": "npm run type-check && npm run lint && npm run format:check && npm run build:all && npm test",
     "security-check": "tsx scripts/security-check.ts",
     "version:bump": "tsx scripts/bump-version.ts"
   },
@@ -50,7 +50,8 @@
     "prettier": "^3.10.1",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.0",
+    "web-ext": "^10.10.0"
   },
   "dependencies": {
     "webextension-polyfill": "^0.12.0"

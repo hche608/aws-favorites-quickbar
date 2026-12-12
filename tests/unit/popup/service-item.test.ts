@@ -12,19 +12,19 @@ import { createServiceItem, ServiceItemHandlers } from '../../../src/popup/servi
 import { Service } from '../../../src/types';
 
 describe('Popup Service Item', () => {
-  let mockHandlers: ServiceItemHandlers;
+  let mockHandlers: { [K in keyof ServiceItemHandlers]: Mock };
 
   beforeEach(() => {
     teardownDOM();
 
     mockHandlers = {
-      onClick: jest.fn(),
-      onDragStart: jest.fn(),
-      onDragEnd: jest.fn(),
-      onDragOver: jest.fn(),
-      onDrop: jest.fn(),
-      onDragEnter: jest.fn(),
-      onDragLeave: jest.fn()
+      onClick: vi.fn(),
+      onDragStart: vi.fn(),
+      onDragEnd: vi.fn(),
+      onDragOver: vi.fn(),
+      onDrop: vi.fn(),
+      onDragEnter: vi.fn(),
+      onDragLeave: vi.fn()
     };
   });
 
@@ -81,10 +81,10 @@ describe('Popup Service Item', () => {
 
     it('should use default icon when iconUrl is missing', () => {
       const service: Service = {
-        id: 'dynamodb',
-        name: 'DynamoDB',
+        id: 'unknown-service',
+        name: 'Unknown',
         iconUrl: '',
-        consoleUrl: 'https://console.aws.amazon.com/dynamodb'
+        consoleUrl: 'https://console.aws.amazon.com/unknown-service'
       };
 
       const item = createServiceItem(service, false, false, mockHandlers);
@@ -261,7 +261,7 @@ describe('Popup Service Item', () => {
             // Reset mock for next iteration
             mockHandlers.onClick.mockClear();
 
-            return isElement && hasName && hasIcon && hasClickHandler;
+            return Boolean(isElement && hasName && hasIcon && hasClickHandler);
           }
         ),
         { numRuns: 100 }
@@ -331,7 +331,7 @@ describe('Popup Service Item', () => {
             const icon = item.querySelector('.service-icon') as HTMLImageElement;
 
             // Icon should always have a src
-            return icon.src && icon.src.length > 0;
+            return icon.src.length > 0;
           }
         ),
         { numRuns: 100 }

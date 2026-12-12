@@ -12,7 +12,9 @@ import type {
  * Supports string (ISO/numeric), Date, or numeric epoch timestamp (seconds or ms).
  */
 export function formatTimeAgo(dateInput?: string | Date | number | null): string {
-  if (dateInput === null || dateInput === undefined || dateInput === '') return '';
+  if (dateInput === null || dateInput === undefined || dateInput === '') {
+    return '';
+  }
 
   let targetDate: Date;
   if (dateInput instanceof Date) {
@@ -33,7 +35,9 @@ export function formatTimeAgo(dateInput?: string | Date | number | null): string
     return '';
   }
 
-  if (isNaN(targetDate.getTime())) return '';
+  if (isNaN(targetDate.getTime())) {
+    return '';
+  }
 
   const now = Date.now();
   const diffSec = Math.max(0, Math.floor((now - targetDate.getTime()) / 1000));
@@ -101,7 +105,9 @@ export function selectPrimaryAction(stage: StageState): {
  * Escapes unsafe characters in text to prevent XSS or layout corruption.
  */
 export function escapeHtml(str?: string | null): string {
-  if (!str) return '';
+  if (!str) {
+    return '';
+  }
   return str
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -167,7 +173,6 @@ export function parsePipelineStateResponse(
     pipelineName: raw.pipelineName,
     status: overallStatus,
     executionId,
-    stages,
-    raw
+    stages
   };
 }

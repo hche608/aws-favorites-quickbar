@@ -57,10 +57,13 @@ test.describe('Firefox MV3 Compatibility Suite', () => {
     console.log('🔍 Running official Mozilla web-ext lint on dist/firefox...');
 
     // Run web-ext lint with JSON output format
-    const output = execSync('npx web-ext lint --source-dir dist/firefox --output json', {
-      cwd: rootDir,
-      encoding: 'utf8'
-    });
+    const output = execSync(
+      'npx --no-install web-ext lint --source-dir dist/firefox --output json',
+      {
+        cwd: rootDir,
+        encoding: 'utf8'
+      }
+    );
 
     const report = JSON.parse(output);
     console.log(`📊 Linter summary:`, {

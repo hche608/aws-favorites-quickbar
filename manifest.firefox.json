@@ -7,8 +7,7 @@
     "storage"
   ],
   "host_permissions": [
-    "https://*.console.aws.amazon.com/*",
-    "https://*.amazonaws.com/*"
+    "https://*.console.aws.amazon.com/*"
   ],
   "browser_specific_settings": {
     "gecko": {

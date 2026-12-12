@@ -14,7 +14,8 @@ import {
   handleDragLeave,
   createDropHandler
 } from './drag-drop';
-import { saveUserFavorites } from './storage';
+import { saveFavoriteOrder } from './storage';
+import { normalizeServiceId } from '../services/service-aliases';
 import { showStorageWarning } from './ui-state';
 
 /**
@@ -25,7 +26,7 @@ import { showStorageWarning } from './ui-state';
  * @returns true if the service is in the favorites list
  */
 export function isServiceSelected(serviceId: string, currentFavorites: string[]): boolean {
-  return currentFavorites.some((id) => id.toLowerCase() === serviceId.toLowerCase());
+  return currentFavorites.some((id) => normalizeServiceId(id) === normalizeServiceId(serviceId));
 }
 
 /**
@@ -43,7 +44,6 @@ export function isServiceSelected(serviceId: string, currentFavorites: string[])
  * @param searchQuery - Current search query
  * @param onServiceClick - Handler for service click events
  * @param onRenderComplete - Callback after rendering completes
- * @param onFavoritesReordered - Optional callback when favorites are reordered via drag-and-drop
  */
 export function renderServiceList(
   serviceListElement: HTMLElement,
@@ -51,8 +51,7 @@ export function renderServiceList(
   currentFavorites: string[],
   searchQuery: string,
   onServiceClick: (event: Event, serviceId: string) => Promise<void>,
-  onRenderComplete?: () => void,
-  onFavoritesReordered?: () => Promise<void>
+  onRenderComplete?: () => void
 ): void {
   serviceListElement.innerHTML = '';
 
@@ -86,7 +85,7 @@ export function renderServiceList(
   // Create drop handler for drag-and-drop reordering
   const dropHandler = createDropHandler(
     currentFavorites,
-    saveUserFavorites,
+    saveFavoriteOrder,
     () => {
       // Re-render after drop
       renderServiceList(
@@ -95,12 +94,10 @@ export function renderServiceList(
         currentFavorites,
         searchQuery,
         onServiceClick,
-        onRenderComplete,
-        onFavoritesReordered
+        onRenderComplete
       );
     },
-    showStorageWarning,
-    onFavoritesReordered
+    showStorageWarning
   );
 
   // Handlers for favorite items (draggable)

@@ -17,6 +17,10 @@ describe('CodePipeline main-world bridge', () => {
   beforeEach(() => {
     vi.resetModules();
     vi.clearAllMocks();
+    delete (window as any).location;
+    (window as any).location = new URL(
+      'https://console.aws.amazon.com/codesuite/codepipeline/pipelines'
+    );
     originalFetch = window.fetch;
     originalXhrOpen = XMLHttpRequest.prototype.open;
     originalXhrSetRequestHeader = XMLHttpRequest.prototype.setRequestHeader;
@@ -122,7 +126,7 @@ describe('CodePipeline main-world bridge', () => {
         success: true,
         data: { pipelineName: 'my-pipe', stageStates: [] }
       }),
-      '*'
+      'https://console.aws.amazon.com'
     );
   });
 
@@ -176,5 +180,170 @@ describe('CodePipeline main-world bridge', () => {
     );
     await new Promise((r) => setTimeout(r, 20));
     expect(mockExecuteCodePipelineApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('coalesces concurrent requests for the same pipeline into one signed call', async () => {
+    const creds = {
+      AccessKeyId: 'ASIAEXAMPLE',
+      SecretAccessKey: 'secret',
+      SessionToken: 'token123'
+    };
+    window.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      clone: () => ({ json: async () => creds })
+    }) as any;
+
+    let resolveSigned!: (value: any) => void;
+    mockExecuteCodePipelineApi.mockReturnValue(
+      new Promise((resolve) => {
+        resolveSigned = resolve;
+      })
+    );
+
+    await import('../../../../src/features/codepipeline/main-world');
+    await window.fetch('https://console.aws.amazon.com/tb/creds');
+    await new Promise((r) => setTimeout(r, 10));
+
+    const postSpy = vi.spyOn(window, 'postMessage');
+    const dispatch = (requestId: string) =>
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          source: window,
+          data: {
+            type: 'AWS_FAVORITES_GET_PIPELINE_STATE',
+            pipelineName: 'same-pipe',
+            requestId,
+            region: 'us-east-1'
+          }
+        })
+      );
+
+    dispatch('req-a');
+    dispatch('req-b');
+    await new Promise((r) => setTimeout(r, 10));
+
+    expect(mockExecuteCodePipelineApi).toHaveBeenCalledTimes(1);
+
+    resolveSigned({ pipelineName: 'same-pipe', stageStates: [] });
+    await new Promise((r) => setTimeout(r, 20));
+
+    const results = postSpy.mock.calls
+      .map((call) => call[0] as any)
+      .filter((data) => data?.type === 'AWS_FAVORITES_PIPELINE_STATE_RESULT');
+
+    expect(results.map((r) => r.requestId).sort()).toEqual(['req-a', 'req-b']);
+    expect(results.every((r) => r.success)).toBe(true);
+  });
+
+  it('rejects a new signed call within one second without fetching again', async () => {
+    const creds = {
+      AccessKeyId: 'ASIAEXAMPLE',
+      SecretAccessKey: 'secret',
+      SessionToken: 'token123'
+    };
+    window.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      clone: () => ({ json: async () => creds })
+    }) as any;
+
+    mockExecuteCodePipelineApi.mockResolvedValue({
+      pipelineName: 'pipe-a',
+      stageStates: []
+    });
+
+    await import('../../../../src/features/codepipeline/main-world');
+    await window.fetch('https://console.aws.amazon.com/tb/creds');
+    await new Promise((r) => setTimeout(r, 10));
+
+    const postSpy = vi.spyOn(window, 'postMessage');
+    const dispatch = (pipelineName: string, requestId: string) =>
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          source: window,
+          data: {
+            type: 'AWS_FAVORITES_GET_PIPELINE_STATE',
+            pipelineName,
+            requestId,
+            region: 'us-east-1'
+          }
+        })
+      );
+
+    dispatch('pipe-a', 'req-a');
+    await new Promise((r) => setTimeout(r, 20));
+    expect(mockExecuteCodePipelineApi).toHaveBeenCalledTimes(1);
+
+    dispatch('pipe-b', 'req-b');
+    await new Promise((r) => setTimeout(r, 20));
+
+    expect(mockExecuteCodePipelineApi).toHaveBeenCalledTimes(1);
+    expect(postSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'AWS_FAVORITES_PIPELINE_STATE_RESULT',
+        requestId: 'req-b',
+        success: false,
+        error: 'rate limited'
+      }),
+      'https://console.aws.amazon.com'
+    );
+  });
+
+  it('replies with an error when signing throws synchronously', async () => {
+    const creds = {
+      AccessKeyId: 'ASIAEXAMPLE',
+      SecretAccessKey: 'secret',
+      SessionToken: 'token123'
+    };
+    window.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      clone: () => ({ json: async () => creds })
+    }) as any;
+
+    mockExecuteCodePipelineApi.mockImplementation(() => {
+      throw new Error('Invalid AWS region: bad');
+    });
+
+    await import('../../../../src/features/codepipeline/main-world');
+    await window.fetch('https://console.aws.amazon.com/tb/creds');
+    await new Promise((r) => setTimeout(r, 10));
+
+    const postSpy = vi.spyOn(window, 'postMessage');
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        source: window,
+        data: {
+          type: 'AWS_FAVORITES_GET_PIPELINE_STATE',
+          pipelineName: 'pipe-x',
+          requestId: 'req-sync-error',
+          region: 'bad'
+        }
+      })
+    );
+
+    await new Promise((r) => setTimeout(r, 20));
+
+    expect(postSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'AWS_FAVORITES_PIPELINE_STATE_RESULT',
+        requestId: 'req-sync-error',
+        success: false,
+        error: 'Invalid AWS region: bad'
+      }),
+      'https://console.aws.amazon.com'
+    );
+  });
+
+  it('does not patch fetch or XHR outside CodePipeline pages', async () => {
+    delete (window as any).location;
+    (window as any).location = new URL('https://console.aws.amazon.com/console/home');
+
+    const untouchedFetch = window.fetch;
+    const untouchedXhrOpen = XMLHttpRequest.prototype.open;
+
+    vi.resetModules();
+    await import('../../../../src/features/codepipeline/main-world');
+
+    expect(window.fetch).toBe(untouchedFetch);
+    expect(XMLHttpRequest.prototype.open).toBe(untouchedXhrOpen);
   });
 });
