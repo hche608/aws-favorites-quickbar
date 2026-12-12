@@ -60,8 +60,8 @@ lint:
 	npx eslint src
 
 # Auto-fix ESLint issues
-lint-fix: clean
-	npx eslint src/**/*.ts --fix
+lint-fix:
+	npx eslint src --fix
 
 # Format code with Prettier
 format:
@@ -83,8 +83,9 @@ check-unused:
 check-circular:
 	npx madge --circular --extensions ts src/
 
-# Run all checks (type + lint + format + test)
-check-all: type-check lint format-check test
+# Run all checks (type + lint + format + build + test)
+check-all:
+	npm run check:all
 
 # Run comprehensive security check
 security-check:

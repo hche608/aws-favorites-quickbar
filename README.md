@@ -324,6 +324,8 @@ This project has comprehensive test coverage with both unit tests and property-b
 
 ### Running Tests
 
+`npm test` includes build-validation checks, so run `npm run build:all` once first in a clean checkout.
+
 ```bash
 # Run all tests
 npm test
