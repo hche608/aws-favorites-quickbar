@@ -31,31 +31,15 @@ import {
   parseRecentlyVisited
 } from './services/recently-visited-parser';
 import { mergeServices } from './services/service-merger';
-import { injectServices } from './quickbar/injector';
+import { injectServices, QUICKBAR_SELECTORS } from './quickbar/injector';
 import { storage as browserStorage } from './browser-api';
 import { Service } from './types';
-import { loadSettings, applyVisualMode } from './settings';
+import { loadSettings, applyVisualMode, type ResolvedSettings } from './settings';
 import { resolveServiceIcon } from './services/service-icons';
 import { formatServiceName, getServiceHomePath } from './services/service-catalog';
 import { normalizeServiceId } from './services/service-aliases';
 import { initCodePipelineHover } from './features/codepipeline/hover-detector';
 import { buildUserFavorites, updateIconsInBackground } from './quickbar/content-updater';
-
-/**
- * CSS selectors for the AWS Console quickbar element.
- * Ordered by reliability — data attributes first, structural second.
- */
-const QUICKBAR_SELECTORS = [
-  'ol[data-rbd-droppable-id="global-nav-favorites-bar-list-edit-mode"]',
-  '[data-testid="favorites-bar-list"]',
-  'ol[data-rbd-droppable-id*="favorites"]',
-  'header[id*="awsc-nav-header"] ol',
-  'nav[role="navigation"] ol[role="list"]',
-  'div[id*="awsc-navigation"] ol',
-  'ol[class*="globalNav"]',
-  'nav[class*="favorites"] ol',
-  'ol[class*="favorites"]'
-];
 
 /**
  * Initializes the quickbar injection process.
@@ -85,56 +69,31 @@ async function init(): Promise<void> {
   const region = detectRegion();
   const settings = await loadSettings();
 
-  await applyVisualMode(settings.visualMode);
+  // Theme sync must not delay quickbar injection; failures are non-fatal.
+  applyVisualMode(settings.visualMode).catch((error) => {
+    console.warn('AWS Favorites Quickbar: theme sync failed', error);
+  });
 
   const quickbarPromise = waitForElement(QUICKBAR_SELECTORS, 10000, 'quickbar');
 
-  let userFavorites: Service[] = [];
-  let recentServices: Service[] = [];
+  const context = loadCachedServiceContext(settings, region);
+  const userFavorites = context.userFavorites;
+  let recentServices = context.recentServices;
 
   if (isAWSConsoleHomepage()) {
     const widgetLoaded = await waitForRecentlyVisitedWidget();
 
     if (widgetLoaded) {
       const scrapedServices = await parseRecentlyVisited();
-      const previousCached = loadServicesFromStorage();
-      const previousRecents = previousCached
-        ? previousCached.filter((s) => s.source === 'recent')
-        : [];
-      recentServices = mergeServices([], [...scrapedServices, ...previousRecents]);
+      recentServices = mergeServices([], [...scrapedServices, ...recentServices]);
       if (recentServices.length > 50) {
         recentServices = recentServices.slice(0, 50);
       }
-
-      const recentMap: Record<string, Service> = {};
-      for (const s of recentServices) {
-        recentMap[s.id.toLowerCase()] = s;
-      }
-
-      userFavorites = buildUserFavorites(settings.favoriteIds, recentMap, region);
-
-      const allServices = mergeServices(userFavorites, recentServices);
-      saveServicesToStorage(allServices);
+      saveServicesToStorage(mergeServices(userFavorites, recentServices));
     }
   } else {
-    const cachedServices = loadServicesFromStorage();
     const pathname = typeof location.getPathname === 'function' ? location.getPathname() || '' : '';
     const currentServiceId = parseServiceIdFromUrl(pathname);
-
-    const cachedMap: Record<string, Service> = {};
-    if (cachedServices !== undefined) {
-      for (const s of cachedServices) {
-        cachedMap[s.id.toLowerCase()] = s;
-      }
-      userFavorites = buildUserFavorites(settings.favoriteIds, cachedMap, region);
-      recentServices = cachedServices.filter(
-        (s) =>
-          s.source === 'recent' &&
-          !settings.favoriteIds.some((id) => normalizeServiceId(id) === normalizeServiceId(s.id))
-      );
-    } else {
-      userFavorites = buildUserFavorites(settings.favoriteIds, {}, region);
-    }
 
     if (
       currentServiceId &&
@@ -143,7 +102,7 @@ async function init(): Promise<void> {
       )
     ) {
       const homePath = getServiceHomePath(currentServiceId);
-      const active: Service = cachedMap[currentServiceId] || {
+      const active: Service = context.cachedMap[currentServiceId] || {
         id: currentServiceId,
         name: formatServiceName(currentServiceId),
         iconUrl: resolveServiceIcon(currentServiceId, null),
@@ -172,12 +131,46 @@ async function init(): Promise<void> {
   const quickbar = await quickbarPromise;
   const injectionResult = await injectServices(mergedServices, quickbar);
 
-  // Store injection status so the popup can show helpful messages
+  // store result so the popup can show helpful messages; an empty quickbar is never "success"
   await browserStorage.local.set({
-    injectionStatus: injectionResult ? 'success' : 'no-native-pin'
+    injectionStatus: injectionResult && mergedServices.length > 0 ? 'success' : 'no-native-pin'
   });
 
   updateIconsInBackground(userFavorites, recentServices, settings.maxServices, quickbar);
+}
+
+/**
+ * Builds user favorites and cached recents from the local service cache.
+ * Shared by the homepage and service-page paths so favorites survive a missing widget.
+ */
+function loadCachedServiceContext(
+  settings: ResolvedSettings,
+  region: string
+): {
+  cachedMap: Record<string, Service>;
+  userFavorites: Service[];
+  recentServices: Service[];
+} {
+  const cachedServices = loadServicesFromStorage();
+  const cachedMap: Record<string, Service> = {};
+
+  if (cachedServices !== undefined) {
+    for (const s of cachedServices) {
+      cachedMap[s.id.toLowerCase()] = s;
+    }
+  }
+
+  const userFavorites = buildUserFavorites(settings.favoriteIds, cachedMap, region);
+  const recentServices =
+    cachedServices === undefined
+      ? []
+      : cachedServices.filter(
+          (s) =>
+            s.source === 'recent' &&
+            !settings.favoriteIds.some((id) => normalizeServiceId(id) === normalizeServiceId(s.id))
+        );
+
+  return { cachedMap, userFavorites, recentServices };
 }
 
 /**

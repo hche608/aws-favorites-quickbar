@@ -33,7 +33,7 @@ describe('AWS Service Aliases & Canonical Support', () => {
     it('should leave standard service IDs unchanged', () => {
       expect(normalizeServiceId('ec2')).toBe('ec2');
       expect(normalizeServiceId('s3')).toBe('s3');
-      expect(normalizeServiceId('dynamodb')).toBe('dynamodb');
+      expect(normalizeServiceId('dynamodb')).toBe('dynamodbv2');
       expect(normalizeServiceId('dynamodbv2')).toBe('dynamodbv2');
       expect(normalizeServiceId('')).toBe('');
       expect(normalizeServiceId(null as any)).toBe('');
@@ -98,7 +98,8 @@ describe('AWS Service Aliases & Canonical Support', () => {
         ['eventbridge', 'events'],
         ['quicksight', 'qs'],
         ['documentdb', 'docdb'],
-        ['appstream', 'appstream2']
+        ['appstream', 'appstream2'],
+        ['dynamodb', 'dynamodbv2']
       ];
 
       for (const [alias, canonical] of aliases) {
@@ -186,6 +187,32 @@ describe('AWS Service Aliases & Canonical Support', () => {
       const merged = mergeServices(userFavorites, recentServices);
       expect(merged).toHaveLength(3);
       expect(merged.map((s) => s.id)).toEqual(['iam', 'states', 's3']);
+    });
+
+    it('should merge dynamodb and dynamodbv2 into one service and resolve its icon', () => {
+      const merged = mergeServices(
+        [
+          {
+            id: 'dynamodb',
+            name: 'DynamoDB',
+            iconUrl: null,
+            consoleUrl: 'https://console.aws.amazon.com/dynamodb/home',
+            source: 'user'
+          }
+        ],
+        [
+          {
+            id: 'dynamodbv2',
+            name: 'DynamoDB',
+            iconUrl: null,
+            consoleUrl: 'https://console.aws.amazon.com/dynamodbv2/home',
+            source: 'recent'
+          }
+        ]
+      );
+
+      expect(merged).toHaveLength(1);
+      expect(getDefaultIconUrl('dynamodb')).not.toBeNull();
     });
   });
 });

@@ -144,10 +144,11 @@ describe('Storage Utilities', () => {
       consoleSpy.mockRestore();
     });
 
-    it('should throw when localStorage write fails', () => {
+    it('should not throw when localStorage write fails and still write browser storage', () => {
       jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
         throw new Error('Storage quota exceeded');
       });
+      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
 
       const services: Service[] = [
         {
@@ -158,7 +159,17 @@ describe('Storage Utilities', () => {
         }
       ];
 
-      expect(() => saveServicesToStorage(services)).toThrow('Storage quota exceeded');
+      expect(() => saveServicesToStorage(services)).not.toThrow();
+
+      expect(mockBrowserStorage.local.set).toHaveBeenCalledWith(
+        expect.objectContaining({
+          cachedServices: expect.objectContaining({ services })
+        })
+      );
+      expect(warnSpy).toHaveBeenCalledWith(
+        'AWS Favorites Quickbar: localStorage cache unavailable',
+        expect.any(Error)
+      );
 
       jest.restoreAllMocks();
     });

@@ -67,7 +67,7 @@ describe('icon-extractor', () => {
       const result = await extractIconUrlsFromConsole();
 
       expect(result['us-east-1']).toBeUndefined();
-      expect(result['dynamodb']).toBe('https://a0.awsstatic.com/icons/dynamodb.png');
+      expect(result['dynamodbv2']).toBe('https://a0.awsstatic.com/icons/dynamodb.png');
     });
 
     it('should skip links without images', async () => {

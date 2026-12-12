@@ -190,34 +190,48 @@ function setupEventListeners(): void {
 }
 
 async function loadAndRenderServices(): Promise<void> {
-  showErrorState(errorStateElement, serviceListElement, false);
-  await updatePinningNote();
-  const cachedServiceMap = await loadCachedServices();
-  const storedFavorites = await loadUserFavorites();
-  currentFavorites = storedFavorites === undefined ? [] : storedFavorites;
+  try {
+    showErrorState(errorStateElement, serviceListElement, false);
+    await updatePinningNote();
+    const cachedServiceMap = await loadCachedServices();
+    const storedFavorites = await loadUserFavorites();
+    currentFavorites = storedFavorites === undefined ? [] : storedFavorites;
 
-  if (cachedServiceMap === undefined) {
-    allServices = ensureFavoritesInList([], currentFavorites);
+    if (cachedServiceMap === undefined) {
+      allServices = ensureFavoritesInList([], currentFavorites);
+      filteredServices = allServices;
+      renderServices();
+      if (allServices.length === 0) {
+        showStorageWarning(
+          'No services found. Visit the AWS Console homepage to populate the list.'
+        );
+      }
+      return;
+    }
+
+    const cachedServices = Object.values(cachedServiceMap);
+    allServices = ensureFavoritesInList(cachedServices, currentFavorites);
     filteredServices = allServices;
     renderServices();
+
     if (allServices.length === 0) {
       showStorageWarning('No services found. Visit the AWS Console homepage to populate the list.');
     }
-    return;
-  }
-
-  const cachedServices = Object.values(cachedServiceMap);
-  allServices = ensureFavoritesInList(cachedServices, currentFavorites);
-  filteredServices = allServices;
-  renderServices();
-
-  if (allServices.length === 0) {
-    showStorageWarning('No services found. Visit the AWS Console homepage to populate the list.');
+  } catch (error) {
+    console.error('AWS Favorites Quickbar: Failed to load services', error);
+    showErrorState(
+      errorStateElement,
+      serviceListElement,
+      true,
+      'Failed to load services. Please retry.'
+    );
   }
 }
 
 async function updatePinningNote(): Promise<void> {
-  if (!pinningNoteElement) return;
+  if (!pinningNoteElement) {
+    return;
+  }
   const result = await storage.local.get(['injectionStatus']);
   pinningNoteElement.style.display = result.injectionStatus === 'success' ? 'none' : 'block';
 }

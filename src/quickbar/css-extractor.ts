@@ -10,12 +10,18 @@ import { AWSFavoriteClasses } from '../types';
 /**
  * Extracts CSS class names from native AWS favorite items
  * Analyzes the DOM structure of existing favorites to get the correct classes
+ * @param root - The quickbar element, or the document to search from
  * @returns Object containing CSS class names, or null if no native favorites found
  */
-export function extractAWSFavoriteClasses(): AWSFavoriteClasses | null {
-  const quickbar = document.querySelector(
-    'ol[data-rbd-droppable-id="global-nav-favorites-bar-list-edit-mode"]'
-  );
+export function extractAWSFavoriteClasses(
+  root: HTMLElement | Document = document
+): AWSFavoriteClasses | null {
+  const quickbar =
+    root === document
+      ? document.querySelector(
+          'ol[data-rbd-droppable-id="global-nav-favorites-bar-list-edit-mode"]'
+        )
+      : root;
   if (!quickbar) {
     return null;
   }
@@ -58,14 +64,14 @@ export async function waitForNativeFavorites(
   timeout: number = 3000
 ): Promise<AWSFavoriteClasses | null> {
   return new Promise((resolve) => {
-    const cssClasses = extractAWSFavoriteClasses();
+    const cssClasses = extractAWSFavoriteClasses(quickbar);
     if (cssClasses) {
       resolve(cssClasses);
       return;
     }
 
     const observer = new MutationObserver(() => {
-      const classes = extractAWSFavoriteClasses();
+      const classes = extractAWSFavoriteClasses(quickbar);
       if (classes) {
         clearTimeout(timeoutId);
         observer.disconnect();

@@ -337,4 +337,24 @@ describe('Popup', () => {
       expect(note.style.display).toBe('none');
     });
   });
+
+  describe('load failure', () => {
+    it('should show the error state when cached services fail to load', async () => {
+      (loadCachedServices as jest.Mock).mockRejectedValue(new Error('storage unavailable'));
+
+      vi.resetModules();
+      await import('../../src/popup');
+
+      document.dispatchEvent(new Event('DOMContentLoaded'));
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      expect(showErrorState).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        true,
+        expect.any(String)
+      );
+      expect(document.getElementById('retryButton')).not.toBeNull();
+    });
+  });
 });

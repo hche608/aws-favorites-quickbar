@@ -104,6 +104,33 @@ describe('Popup Storage', () => {
 
       await expect(addFavorite('s3')).rejects.toThrow('Storage error');
     });
+
+    it('should serialize concurrent adds so neither overwrites the other', async () => {
+      let stored: string[] | undefined;
+      let getCalls = 0;
+      let releaseFirstGet!: () => void;
+      const firstGetGate = new Promise<void>((resolve) => {
+        releaseFirstGet = resolve;
+      });
+
+      (browser.storage.sync.get as jest.Mock).mockImplementation(async () => {
+        getCalls++;
+        if (getCalls === 1) {
+          await firstGetGate;
+        }
+        return stored === undefined ? {} : { userFavorites: stored };
+      });
+      (browser.storage.sync.set as jest.Mock).mockImplementation(async (items: any) => {
+        stored = items.userFavorites;
+      });
+
+      const first = addFavorite('ec2');
+      const second = addFavorite('s3');
+      releaseFirstGet();
+      await Promise.all([first, second]);
+
+      expect(stored).toEqual(['ec2', 's3']);
+    });
   });
 
   describe('removeFavorite', () => {

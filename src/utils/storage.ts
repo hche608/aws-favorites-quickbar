@@ -23,20 +23,25 @@ interface StorageDataWithTimestamp {
 }
 
 /**
- * Saves services to both localStorage and browser.storage.local
+ * Saves services to browser.storage.local and, best-effort, to localStorage.
+ * localStorage is an optional fast cache: quota or security failures do not break persistence.
  * @param services - Array of services to save
- * @throws Error if localStorage write fails
  */
 export function saveServicesToStorage(services: Service[]): void {
   const data: StorageDataWithTimestamp = {
     services: services,
     timestamp: Date.now()
   };
-  localStorage.setItem('awsFavoritesQuickbar_services', JSON.stringify(data));
 
   storage.local.set({ cachedServices: data }).catch((err: Error) => {
     console.error('AWS Favorites Quickbar: Error saving to browser.storage', err);
   });
+
+  try {
+    localStorage.setItem('awsFavoritesQuickbar_services', JSON.stringify(data));
+  } catch (err) {
+    console.warn('AWS Favorites Quickbar: localStorage cache unavailable', err);
+  }
 }
 
 /**

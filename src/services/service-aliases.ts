@@ -15,6 +15,7 @@ export const SERVICE_ID_ALIASES: Record<string, string> = {
   wafv2: 'wafv2-pro',
   waf: 'wafv2-pro',
   appstream: 'appstream2',
+  dynamodb: 'dynamodbv2',
 
   // Service brand name vs internal console namespace
   stepfunctions: 'states',

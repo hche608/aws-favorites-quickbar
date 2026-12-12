@@ -13,6 +13,21 @@ import { Service, VisualMode, STORAGE_DEFAULTS } from '../types';
 import { storage } from '../browser-api';
 
 /**
+ * Serializes read-modify-write operations on user favorites so concurrent
+ * add/remove calls cannot overwrite each other.
+ */
+let writeQueue: Promise<unknown> = Promise.resolve();
+
+function serialized<T>(operation: () => Promise<T>): Promise<T> {
+  const result = writeQueue.then(operation, operation);
+  writeQueue = result.then(
+    () => undefined,
+    () => undefined
+  );
+  return result;
+}
+
+/**
  * Loads user favorites from sync storage.
  *
  * Returns undefined if no favorites have been saved yet (first launch).
@@ -37,7 +52,9 @@ export async function loadUserFavorites(): Promise<string[] | undefined> {
  * @throws Error if storage write fails
  */
 export async function saveUserFavorites(favorites: string[]): Promise<void> {
-  await storage.sync.set({ userFavorites: favorites });
+  return serialized(async () => {
+    await storage.sync.set({ userFavorites: favorites });
+  });
 }
 
 /**
@@ -47,17 +64,19 @@ export async function saveUserFavorites(favorites: string[]): Promise<void> {
  * @throws Error if storage operations fail
  */
 export async function addFavorite(serviceId: string): Promise<string[]> {
-  const stored = await loadUserFavorites();
-  const favorites = stored === undefined ? [...STORAGE_DEFAULTS.userFavorites] : stored;
+  return serialized(async () => {
+    const stored = await loadUserFavorites();
+    const favorites = stored === undefined ? [...STORAGE_DEFAULTS.userFavorites] : stored;
 
-  const exists = favorites.some((id) => id.toLowerCase() === serviceId.toLowerCase());
+    const exists = favorites.some((id) => id.toLowerCase() === serviceId.toLowerCase());
 
-  if (!exists) {
-    favorites.push(serviceId);
-    await saveUserFavorites(favorites);
-  }
+    if (!exists) {
+      favorites.push(serviceId);
+      await storage.sync.set({ userFavorites: favorites });
+    }
 
-  return favorites;
+    return favorites;
+  });
 }
 
 /**
@@ -67,13 +86,15 @@ export async function addFavorite(serviceId: string): Promise<string[]> {
  * @throws Error if storage operations fail
  */
 export async function removeFavorite(serviceId: string): Promise<string[]> {
-  const stored = await loadUserFavorites();
-  const favorites = stored === undefined ? [...STORAGE_DEFAULTS.userFavorites] : stored;
+  return serialized(async () => {
+    const stored = await loadUserFavorites();
+    const favorites = stored === undefined ? [...STORAGE_DEFAULTS.userFavorites] : stored;
 
-  const updated = favorites.filter((id) => id.toLowerCase() !== serviceId.toLowerCase());
+    const updated = favorites.filter((id) => id.toLowerCase() !== serviceId.toLowerCase());
 
-  await saveUserFavorites(updated);
-  return updated;
+    await storage.sync.set({ userFavorites: updated });
+    return updated;
+  });
 }
 
 /**

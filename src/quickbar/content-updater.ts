@@ -7,7 +7,7 @@ import { resolveServiceIcon } from '../services/service-icons';
 import { formatServiceName, getServiceHomePath } from '../services/service-catalog';
 import { normalizeServiceId } from '../services/service-aliases';
 import { extractIconUrlsFromConsole } from '../services/icon-extractor';
-import { isValidIconUrl, updateServiceIcons } from '../services/icon-validator';
+import { updateServiceIcons } from '../services/icon-validator';
 import { mergeServices } from '../services/service-merger';
 import { saveServicesToStorage } from '../utils/storage';
 import { injectServices } from './injector';
@@ -66,20 +66,18 @@ export function updateIconsInBackground(
       return;
     }
 
-    const updatedUserFavorites = await Promise.all(
-      userFavorites.map(async (service) => {
-        const newIconUrl = iconMap[service.id.toLowerCase()];
-        if (newIconUrl && newIconUrl !== service.iconUrl) {
-          const isValid = await isValidIconUrl(newIconUrl);
-          if (isValid) {
-            return { ...service, iconUrl: newIconUrl };
-          }
-        }
-        return service;
-      })
-    );
-
+    const updatedUserFavorites = await updateServiceIcons(userFavorites, iconMap);
     const updatedRecentServices = await updateServiceIcons(recentServices, iconMap);
+
+    const userIconsChanged = updatedUserFavorites.some(
+      (service, index) => service.iconUrl !== userFavorites[index].iconUrl
+    );
+    const recentIconsChanged = updatedRecentServices.some(
+      (service, index) => service.iconUrl !== recentServices[index].iconUrl
+    );
+    if (!userIconsChanged && !recentIconsChanged) {
+      return;
+    }
 
     const updatedMerged = mergeServices(updatedUserFavorites, updatedRecentServices);
     saveServicesToStorage(updatedMerged);

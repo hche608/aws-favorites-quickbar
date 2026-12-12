@@ -81,10 +81,10 @@ describe('Popup Service Item', () => {
 
     it('should use default icon when iconUrl is missing', () => {
       const service: Service = {
-        id: 'dynamodb',
-        name: 'DynamoDB',
+        id: 'unknown-service',
+        name: 'Unknown',
         iconUrl: '',
-        consoleUrl: 'https://console.aws.amazon.com/dynamodb'
+        consoleUrl: 'https://console.aws.amazon.com/unknown-service'
       };
 
       const item = createServiceItem(service, false, false, mockHandlers);

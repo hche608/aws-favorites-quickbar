@@ -47,7 +47,8 @@ vi.mock('../../src/services/service-merger', () => ({
 }));
 
 vi.mock('../../src/quickbar/injector', () => ({
-  injectServices: vi.fn().mockResolvedValue(true)
+  injectServices: vi.fn().mockResolvedValue(true),
+  QUICKBAR_SELECTORS: []
 }));
 
 vi.mock('../../src/settings', () => ({
@@ -96,6 +97,7 @@ import { storage as browserStorage } from '../../src/browser-api';
 describe('Content Script', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    (applyVisualMode as jest.Mock).mockResolvedValue(undefined);
   });
 
   it('should call init on import', async () => {
@@ -251,7 +253,9 @@ describe('Content Script', () => {
       maxServices: 10,
       visualMode: 'light'
     });
-    (mergeServices as jest.Mock).mockReturnValue([]);
+    (mergeServices as jest.Mock).mockReturnValue([
+      { id: 's3', name: 'S3', iconUrl: null, consoleUrl: 'https://s3.com', source: 'recent' }
+    ]);
     (waitForElement as jest.Mock).mockResolvedValue(document.createElement('ol'));
     (injectServices as jest.Mock).mockResolvedValue(true);
 
