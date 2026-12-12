@@ -195,6 +195,26 @@ export async function saveVisualMode(mode: VisualMode): Promise<void> {
 }
 
 /**
+ * Saves a drag-and-drop ordering without dropping favorites added concurrently.
+ * The stored array is re-read inside the write queue, then reordered to match the
+ * supplied ids; ids not in the dragged snapshot keep their relative position after it.
+ */
+export async function saveFavoriteOrder(orderedIds: string[]): Promise<void> {
+  return serialized(async () => {
+    const stored = (await loadUserFavorites()) ?? [];
+    const storedByLowerId = new Map(stored.map((id) => [id.toLowerCase(), id]));
+    const orderedLowerIds = new Set(orderedIds.map((id) => id.toLowerCase()));
+
+    const ordered = orderedIds
+      .map((id) => storedByLowerId.get(id.toLowerCase()))
+      .filter((id): id is string => id !== undefined);
+    const remaining = stored.filter((id) => !orderedLowerIds.has(id.toLowerCase()));
+
+    await storage.sync.set({ userFavorites: [...ordered, ...remaining] });
+  });
+}
+
+/**
  * Loads CodePipeline hover preview preference from sync storage.
  *
  * @returns Promise resolving to boolean or undefined if not set

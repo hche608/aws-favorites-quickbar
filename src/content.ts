@@ -76,7 +76,7 @@ async function init(): Promise<void> {
 
   const quickbarPromise = waitForElement(QUICKBAR_SELECTORS, 10000, 'quickbar');
 
-  const context = loadCachedServiceContext(settings, region);
+  const context = await loadCachedServiceContext(settings, region);
   const userFavorites = context.userFavorites;
   let recentServices = context.recentServices;
 
@@ -143,15 +143,15 @@ async function init(): Promise<void> {
  * Builds user favorites and cached recents from the local service cache.
  * Shared by the homepage and service-page paths so favorites survive a missing widget.
  */
-function loadCachedServiceContext(
+async function loadCachedServiceContext(
   settings: ResolvedSettings,
   region: string
-): {
+): Promise<{
   cachedMap: Record<string, Service>;
   userFavorites: Service[];
   recentServices: Service[];
-} {
-  const cachedServices = loadServicesFromStorage();
+}> {
+  const cachedServices = await loadServicesFromStorage();
   const cachedMap: Record<string, Service> = {};
 
   if (cachedServices !== undefined) {
@@ -191,7 +191,8 @@ async function syncQuickbarDisplay(cachedServices: Service[]): Promise<void> {
   }
 
   // If no services passed (sync-driven), fall back to local cache
-  const services = cachedServices.length > 0 ? cachedServices : loadServicesFromStorage() || [];
+  const services =
+    cachedServices.length > 0 ? cachedServices : (await loadServicesFromStorage()) || [];
 
   const cachedMap: Record<string, Service> = {};
   for (const s of services) {

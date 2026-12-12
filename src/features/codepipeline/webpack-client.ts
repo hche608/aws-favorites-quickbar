@@ -1,12 +1,12 @@
 /**
- * Locates an existing authenticated AWS CodePipeline client in the page's Webpack
- * module cache so GetPipelineState can be issued through the console's own SDK.
+ * Locates an existing AWS CodePipeline client in the page's Webpack module cache
+ * so GetPipelineState can be issued through the console's own SDK.
  */
 
 let cachedCodePipelineClient: any = null;
 
 /**
- * Searches Webpack modules cache for an existing authenticated AWS CodePipeline client.
+ * Searches Webpack modules cache for an existing AWS CodePipeline client.
  */
 export function findCodePipelineClient(): any {
   if (cachedCodePipelineClient) {

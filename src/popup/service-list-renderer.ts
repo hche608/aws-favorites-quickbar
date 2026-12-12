@@ -14,7 +14,7 @@ import {
   handleDragLeave,
   createDropHandler
 } from './drag-drop';
-import { saveUserFavorites } from './storage';
+import { saveFavoriteOrder } from './storage';
 import { showStorageWarning } from './ui-state';
 
 /**
@@ -84,7 +84,7 @@ export function renderServiceList(
   // Create drop handler for drag-and-drop reordering
   const dropHandler = createDropHandler(
     currentFavorites,
-    saveUserFavorites,
+    saveFavoriteOrder,
     () => {
       // Re-render after drop
       renderServiceList(

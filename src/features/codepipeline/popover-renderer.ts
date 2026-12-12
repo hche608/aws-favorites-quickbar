@@ -242,7 +242,7 @@ export function renderPipelinePopover(
       </div>
       <div class="popover-badge" style="background:${overall.bg};color:${overall.color};border-color:${overall.border};">
         <span>${overall.symbol}</span>
-        <span>${summary.status}</span>
+        <span>${escapeHtml(summary.status)}</span>
       </div>
     </div>
     <div class="popover-body">

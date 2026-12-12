@@ -2,6 +2,12 @@
  * Main-world script running directly in the AWS Console page execution context.
  * Hooks window.fetch and window.XMLHttpRequest, inspects page Webpack modules for
  * the native CodePipeline client, and services GetPipelineState queries.
+ *
+ * Residual risk: the browser cannot distinguish same-origin page scripts from this
+ * extension. Any script on the console origin can drive signed calls or forge bridge
+ * results. Mitigations are limited to the global 1 req/s signed-call limit and
+ * capturing credentials only on CodePipeline pages; a page script can consume that
+ * one-second window so a legitimate hover request is rejected as rate limited.
  */
 
 import { executeCodePipelineApi } from './sigv4-signer';
@@ -187,101 +193,105 @@ window.addEventListener('message', async (event: MessageEvent) => {
     );
   };
 
-  // 1. Check if we already have captured state for this pipeline
-  const cached = capturedPipelineStates.get(pipelineName);
-  const now = Date.now();
-  const isFresh = cached && now - cached.timestamp < 15000;
-  const isInProgress = cached?.data?.stageStates?.some(
-    (s: any) => s.latestExecution?.status === 'InProgress'
-  );
+  try {
+    // 1. Check if we already have captured state for this pipeline
+    const cached = capturedPipelineStates.get(pipelineName);
+    const now = Date.now();
+    const isFresh = cached && now - cached.timestamp < 15000;
+    const isInProgress = cached?.data?.stageStates?.some(
+      (s: any) => s.latestExecution?.status === 'InProgress'
+    );
 
-  // If cached and fresh (and not InProgress or InProgress < 5s old), return cached immediately
-  if (cached && isFresh && (!isInProgress || now - cached.timestamp < 5000)) {
-    sendResult(true, cached.data);
-    return;
-  }
+    // If cached and fresh (and not InProgress or InProgress < 5s old), return cached immediately
+    if (cached && isFresh && (!isInProgress || now - cached.timestamp < 5000)) {
+      sendResult(true, cached.data);
+      return;
+    }
 
-  // 2. Query via SigV4 signed request if credentials have been captured
-  if (capturedCredentials) {
-    // Concurrent requests for the same pipeline share one in-flight signed call.
-    const inFlight = inFlightSignedRequests.get(pipelineName);
-    if (inFlight) {
+    // 2. Query via SigV4 signed request if credentials have been captured
+    if (capturedCredentials) {
+      // Concurrent requests for the same pipeline share one in-flight signed call.
+      const inFlight = inFlightSignedRequests.get(pipelineName);
+      if (inFlight) {
+        try {
+          sendResult(true, await inFlight);
+        } catch (inFlightError) {
+          sendResult(
+            false,
+            undefined,
+            inFlightError instanceof Error ? inFlightError.message : String(inFlightError)
+          );
+        }
+        return;
+      }
+
+      // At most one new signed call per second; reject the rest immediately.
+      if (shouldThrottle(Date.now(), lastSignedCallAt)) {
+        sendResult(false, undefined, 'rate limited');
+        return;
+      }
+
+      lastSignedCallAt = Date.now();
+      const signedRequest = executeCodePipelineApi(
+        capturedCredentials,
+        'GetPipelineState',
+        { name: pipelineName },
+        region || 'ap-southeast-2'
+      ).then((data) => {
+        if (data) {
+          capturedPipelineStates.set(pipelineName, { data, timestamp: Date.now() });
+        }
+        return data;
+      });
+      inFlightSignedRequests.set(pipelineName, signedRequest);
+
       try {
-        sendResult(true, await inFlight);
-      } catch (inFlightError) {
-        sendResult(
-          false,
-          undefined,
-          inFlightError instanceof Error ? inFlightError.message : String(inFlightError)
-        );
+        const data = await signedRequest;
+        if (data) {
+          sendResult(true, data);
+          return;
+        }
+      } catch (sigv4Error) {
+        if (
+          sigv4Error instanceof Error &&
+          /^AWS CodePipeline HTTP (401|403):/.test(sigv4Error.message)
+        ) {
+          capturedCredentials = null;
+        }
+        console.warn('[AWS Quickbar] SigV4 API call failed:', sigv4Error);
+      } finally {
+        inFlightSignedRequests.delete(pipelineName);
       }
+    }
+
+    // 3. Try querying via native page AWS CodePipeline client
+    const client = findCodePipelineClient();
+    if (client) {
+      try {
+        const req = client.getPipelineState({ name: pipelineName });
+        const data = typeof req.promise === 'function' ? await req.promise() : await req;
+        if (data) {
+          capturedPipelineStates.set(pipelineName, { data, timestamp: Date.now() });
+          sendResult(true, data);
+          return;
+        }
+      } catch (sdkError) {
+        console.warn('[AWS Quickbar] Native SDK call failed:', sdkError);
+      }
+    }
+
+    // 4. Graceful fallback: return cached data if available even if older than TTL
+    if (cached) {
+      sendResult(true, cached.data);
       return;
     }
 
-    // At most one new signed call per second; reject the rest immediately.
-    if (shouldThrottle(Date.now(), lastSignedCallAt)) {
-      sendResult(false, undefined, 'rate limited');
-      return;
-    }
-
-    lastSignedCallAt = Date.now();
-    const signedRequest = executeCodePipelineApi(
-      capturedCredentials,
-      'GetPipelineState',
-      { name: pipelineName },
-      region || 'ap-southeast-2'
-    ).then((data) => {
-      if (data) {
-        capturedPipelineStates.set(pipelineName, { data, timestamp: Date.now() });
-      }
-      return data;
-    });
-    inFlightSignedRequests.set(pipelineName, signedRequest);
-
-    try {
-      const data = await signedRequest;
-      if (data) {
-        sendResult(true, data);
-        return;
-      }
-    } catch (sigv4Error) {
-      if (
-        sigv4Error instanceof Error &&
-        /^AWS CodePipeline HTTP (401|403):/.test(sigv4Error.message)
-      ) {
-        capturedCredentials = null;
-      }
-      console.warn('[AWS Quickbar] SigV4 API call failed:', sigv4Error);
-    } finally {
-      inFlightSignedRequests.delete(pipelineName);
-    }
+    sendResult(
+      false,
+      undefined,
+      'Pipeline execution state not captured yet. Please wait for console list to finish loading.'
+    );
+  } catch (error) {
+    sendResult(false, undefined, error instanceof Error ? error.message : String(error));
   }
-
-  // 3. Try querying via native page AWS CodePipeline client
-  const client = findCodePipelineClient();
-  if (client) {
-    try {
-      const req = client.getPipelineState({ name: pipelineName });
-      const data = typeof req.promise === 'function' ? await req.promise() : await req;
-      if (data) {
-        capturedPipelineStates.set(pipelineName, { data, timestamp: Date.now() });
-        sendResult(true, data);
-        return;
-      }
-    } catch (sdkError) {
-      console.warn('[AWS Quickbar] Native SDK call failed:', sdkError);
-    }
-  }
-
-  // 4. Graceful fallback: return cached data if available even if older than TTL
-  if (cached) {
-    sendResult(true, cached.data);
-    return;
-  }
-
-  sendResult(
-    false,
-    undefined,
-    'Pipeline execution state not captured yet. Please wait for console list to finish loading.'
-  );
 });

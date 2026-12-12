@@ -45,14 +45,28 @@ export function saveServicesToStorage(services: Service[]): void {
 }
 
 /**
- * Loads services from localStorage.
+ * Loads services from browser.storage.local, falling back to the localStorage cache.
  *
- * Returns undefined if no cached services exist, or if stored data cannot be read/parsed.
- * Returns the service array if cached data exists.
+ * browser.storage.local is authoritative because it is also what the popup reads;
+ * localStorage is only a fallback for contexts where the extension storage is empty.
  *
- * @returns Array of services, or undefined if no valid cached data exists
+ * @returns Promise resolving to an array of services, or undefined if no valid cached data exists
  */
-export function loadServicesFromStorage(): Service[] | undefined {
+export async function loadServicesFromStorage(): Promise<Service[] | undefined> {
+  const result = await storage.local.get(['cachedServices']);
+  const data = result.cachedServices;
+
+  if (data && Array.isArray(data.services)) {
+    return data.services as Service[];
+  }
+
+  return loadLocalStorageServices();
+}
+
+/**
+ * Reads the legacy localStorage cache. Returns undefined on missing or malformed data.
+ */
+function loadLocalStorageServices(): Service[] | undefined {
   try {
     const stored = localStorage.getItem('awsFavoritesQuickbar_services');
 

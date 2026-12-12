@@ -72,22 +72,35 @@ async function initializePopup(): Promise<void> {
     renderServices();
   });
 
-  await loadSettingsIntoUI();
+  try {
+    await loadSettingsIntoUI();
 
-  handleServiceClick = createServiceClickHandler(
-    (serviceId: string) => isServiceSelected(serviceId, currentFavorites),
-    () => currentFavorites,
-    (favorites: string[]) => {
-      currentFavorites = favorites;
-      allServices = ensureFavoritesInList(allServices, currentFavorites);
-    },
-    () => {
-      renderServices();
-    }
-  );
+    handleServiceClick = createServiceClickHandler(
+      (serviceId: string) => isServiceSelected(serviceId, currentFavorites),
+      () => currentFavorites,
+      (favorites: string[]) => {
+        currentFavorites = favorites;
+        allServices = ensureFavoritesInList(allServices, currentFavorites);
+      },
+      () => {
+        renderServices();
+      }
+    );
 
-  setupEventListeners();
-  await loadAndRenderServices();
+    setupEventListeners();
+    await loadAndRenderServices();
+  } catch (error) {
+    console.error('AWS Favorites Quickbar: Failed to initialize popup', error);
+    showErrorState(
+      errorStateElement,
+      serviceListElement,
+      true,
+      'Failed to load settings. Please retry.'
+    );
+    retryButtonElement.onclick = () => {
+      void initializePopup();
+    };
+  }
 }
 
 /**

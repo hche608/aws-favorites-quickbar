@@ -22,6 +22,11 @@ export function showErrorState(
     errorStateElement.style.display = 'block';
     serviceListElement.style.display = 'none';
 
+    const emptyStateElement = document.getElementById('emptyState');
+    if (emptyStateElement) {
+      emptyStateElement.style.display = 'none';
+    }
+
     if (message) {
       const errorMessageElement = errorStateElement.querySelector('.error-message');
       if (errorMessageElement) {
