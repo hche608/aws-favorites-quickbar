@@ -46,7 +46,7 @@ Main orchestrator — coordinates all modules, handles initialization and messag
 Loads settings from storage with explicit first-launch vs returning-user paths. Applies visual mode by simulating a click on AWS Console's theme radio group.
 
 **`types.ts`**
-All shared interfaces: `Service`, `VisualMode`, `AWSFavoriteClasses`, `StorageData`, `STORAGE_DEFAULTS`.
+All shared interfaces: `Service`, `VisualMode`, `AWSFavoriteClasses`, `STORAGE_DEFAULTS`.
 
 **`browser-api.ts` / `browser-storage.ts`**
 Cross-browser compatibility layer. Wraps Chrome callbacks into Promises, passes through Firefox's native Promise-based APIs. Single interface for all core logic.
