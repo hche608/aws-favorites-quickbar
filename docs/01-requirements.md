@@ -75,9 +75,9 @@
   2. WHEN live console scraping is pending or unavailable THEN the catalog SHALL provide instantaneous fallback.
 
 #### Requirement 9: Cross-Browser WebExtensions Manifest V3 Compatibility
-- **User Story**: As a user on Chrome or Firefox, I want identical functionality and security.
+- **User Story**: As a user on Chrome, Firefox, or macOS Safari 18+, I want identical functionality and security.
 - **Acceptance Criteria**:
-  1. The extension SHALL strictly conform to Manifest V3 standards on Chromium and Firefox.
+  1. The extension SHALL strictly conform to Manifest V3 standards on Chromium, Firefox, and macOS Safari 18+ (routing `storage.sync` to `storage.local` on Safari).
   2. Core logic SHALL interact exclusively via the `BrowserAPI` and `BrowserStorageAPI` abstraction layers.
 
 #### Requirement 10: CodePipeline Execution Hover Preview & Popup Configuration
@@ -167,9 +167,9 @@
   2. 控制台抓取缺失时，秒级降级至内置 CDN 映射，彻底解决图标空白问题。
 
 #### 需求 9：跨浏览器 Manifest V3 兼容
-- **用户故事**：无论使用 Chrome 还是 Firefox，我都能获得一致的快速栏体验。
+- **用户故事**：无论使用 Chrome、Firefox 还是 macOS Safari 18+，我都能获得一致的快速栏体验。
 - **验收标准**：
-  1. 纯粹遵循现代 WebExtensions Manifest V3 标准。
+  1. 纯粹遵循现代 WebExtensions Manifest V3 标准（支持 Chromium、Firefox 与 macOS Safari 18+，Safari 下将 `storage.sync` 路由至 `storage.local`）。
   2. 统一通过跨浏览器抽象层（`browser-api.ts` / `browser-storage.ts`）与浏览器交互。
 
 #### 需求 10：CodePipeline 执行状态悬浮预览与 Popup 配置
