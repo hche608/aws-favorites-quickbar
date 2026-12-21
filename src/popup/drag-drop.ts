@@ -104,6 +104,9 @@ export function createDropHandler(
   errorCallback: ErrorCallback
 ): (event: DragEvent) => Promise<boolean> {
   return async function handleDrop(event: DragEvent): Promise<boolean> {
+    if (event.preventDefault) {
+      event.preventDefault();
+    }
     if (event.stopPropagation) {
       event.stopPropagation();
     }

@@ -4,4 +4,4 @@
  * Re-exports the unified storage API; browser detection lives in browser-storage.ts.
  */
 
-export { storage } from './browser-storage';
+export { storage, isSafari } from './browser-storage';

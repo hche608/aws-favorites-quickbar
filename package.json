@@ -10,6 +10,7 @@
     "bundle:prod": "NODE_ENV=production tsx scripts/bundle.ts",
     "build:chrome": "make build-chrome",
     "build:firefox": "make build-firefox",
+    "build:safari": "make build-safari",
     "build:all": "make build-all",
     "watch": "make watch",
     "test": "vitest run",

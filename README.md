@@ -82,6 +82,19 @@ Install from the Chrome Web Store (coming soon)
 
 Install from Firefox Add-ons (coming soon)
 
+### Safari (macOS 15+ / Safari 18+)
+
+#### For Development
+
+1. Clone this repository and run `npm run build:safari`
+   - Outputs the web extension bundle to `dist/safari/`
+   - On macOS with full Xcode installed, generates the Xcode wrapper project in `dist/safari-xcode/` and builds the `.app`
+2. In Safari, enable **Settings → Advanced → Show features for web developers**
+3. Enable **Develop → Allow Unsigned Extensions** (must be re-enabled after Safari restarts unless signed with an Apple Developer certificate)
+4. Enable the extension in **Settings → Extensions** and grant website access for `*.console.aws.amazon.com`
+
+**Note**: Safari builds use `storage.local` instead of `storage.sync` (iCloud sync is not required).
+
 ## Usage
 
 1. Click the extension icon in your browser toolbar
