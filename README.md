@@ -3,7 +3,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.x-blue.svg)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A cross-browser extension for Chrome and Firefox that automatically populates the AWS Console favorites bar with your configured favorite services and recently visited services. Built with TypeScript for type safety and maintainability.
+A cross-browser extension for Chrome, Firefox, and macOS Safari 18+ that automatically populates the AWS Console favorites bar with your configured favorite services and recently visited services. Built with TypeScript for type safety and maintainability.
 
 ## Quick Start
 
@@ -16,6 +16,9 @@ npm run build:chrome
 
 # Build for Firefox
 npm run build:firefox
+
+# Build for Safari (macOS 15+ / Safari 18+)
+npm run build:safari
 
 # Run unit & integration tests
 npm test
@@ -45,7 +48,7 @@ npm run security-check
 - 🔒 100% TypeScript with strict type safety
 - ✅ Comprehensive test coverage (550 unit/integration tests + 38 E2E tests, 94%+ core module coverage)
 - 🛡️ Zero security vulnerabilities
-- 🌐 Cross-browser compatible (Chrome & Firefox)
+- 🌐 Cross-browser compatible (Chrome, Firefox & macOS Safari 18+)
 
 ## Installation
 
@@ -82,6 +85,19 @@ Install from the Chrome Web Store (coming soon)
 
 Install from Firefox Add-ons (coming soon)
 
+### Safari (macOS 15+ / Safari 18+)
+
+#### For Development
+
+1. Clone this repository and run `npm run build:safari`
+   - Outputs the web extension bundle to `dist/safari/`
+   - On macOS with full Xcode installed, generates the Xcode wrapper project in `dist/safari-xcode/` and builds the `.app`
+2. In Safari, enable **Settings → Advanced → Show features for web developers**
+3. Enable **Develop → Allow Unsigned Extensions** (must be re-enabled after Safari restarts unless signed with an Apple Developer certificate)
+4. Enable the extension in **Settings → Extensions** and grant website access for `*.console.aws.amazon.com`
+
+**Note**: Safari builds use `storage.local` instead of `storage.sync` (iCloud sync is not required).
+
 ## Usage
 
 1. Click the extension icon in your browser toolbar
@@ -116,10 +132,13 @@ aws-favorites-quickbar/
 │   └── helpers/          # Test utilities and fixtures
 ├── dist/                 # Compiled JavaScript output (generated)
 │   ├── chrome/           # Chrome build output
-│   └── firefox/          # Firefox build output
+│   ├── firefox/          # Firefox build output
+│   ├── safari/           # Safari web extension bundle
+│   └── safari-xcode/     # Safari Xcode wrapper project & .app (macOS with Xcode)
 ├── scripts/              # Build and utility scripts
 │   ├── build-chrome.sh   # Chrome build script
 │   ├── build-firefox.sh  # Firefox build script
+│   ├── build-safari.sh   # Safari build & Xcode .app wrapper script
 │   ├── bundle.ts         # esbuild bundling script
 │   └── security-check.ts # Comprehensive security check
 ├── manifest.json         # Chrome extension configuration
@@ -144,7 +163,7 @@ aws-favorites-quickbar/
 
 ### Build Process
 
-The extension is written in TypeScript and compiled to JavaScript for both Chrome and Firefox through a unified codebase with browser-specific builds.
+The extension is written in TypeScript and compiled to JavaScript for Chrome, Firefox, and macOS Safari 18+ through a unified codebase with browser-specific builds.
 
 #### Build Commands
 
@@ -167,7 +186,10 @@ npm run build:chrome
 # Build for Firefox only
 npm run build:firefox
 
-# Build for both browsers
+# Build for Safari only (macOS 15+ / Safari 18+)
+npm run build:safari
+
+# Build for Chrome and Firefox (CI/Release targets; build Safari separately with npm run build:safari)
 npm run build:all
 
 # Watch mode for development
@@ -181,6 +203,7 @@ npm run clean
 
 - **Chrome**: `dist/chrome/` - Uses `manifest.json` directly
 - **Firefox**: `dist/firefox/` - Uses merged manifest with Firefox-specific fields from `manifest.firefox.json`
+- **Safari (macOS 18+)**: `dist/safari/` - Web extension bundle reusing `manifest.json`, plus `dist/safari-xcode/` containing the generated Xcode project and `.app` wrapper on macOS with Xcode installed
 
 Both builds include:
 - Source files (`src/`)
@@ -194,7 +217,7 @@ The extension includes a custom TypeScript-based browser API compatibility layer
 
 - **Chrome**: Wraps callback-based `chrome.*` APIs to return Promises
 - **Firefox**: Uses native Promise-based `browser.*` APIs
-- **Safari**: Prepared for future support with minimal changes needed
+- **Safari (macOS 18+)**: Uses WebExtensions MV3 APIs, routes `storage.sync` calls to `storage.local` in `src/browser-storage.ts` (so iCloud sync is not required), and runs in a macOS `.app` wrapper with `*.console.aws.amazon.com` website access granted
 
 All browser API calls in the codebase use the compatibility layer with full TypeScript type safety.
 
@@ -261,7 +284,7 @@ web-ext run
 
 ### Cross-Browser Testing
 
-To ensure compatibility across both browsers, test all features on both Chrome and Firefox:
+To ensure compatibility across supported browsers, test all features on Chrome, Firefox, and Safari:
 
 #### Manual Testing Checklist
 
@@ -655,7 +678,7 @@ When releasing updates:
 1. Update version in both `manifest.json` and `manifest.firefox.json`
 2. Update `package.json` version
 3. Document changes in release notes
-4. Build both versions: `npm run build:all`
+4. Build Chrome and Firefox targets: `npm run build:all` (and on macOS, build Safari separately with `npm run build:safari`)
 5. Test on both browsers
 6. Submit to both stores
 

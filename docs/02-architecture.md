@@ -9,7 +9,7 @@
 ## 🇬🇧 English
 
 ### Overview
-- **Positioning**: A cross-account, cross-role multi-functional quick favorites bar browser extension for the AWS Console (Chrome & Firefox Manifest V3).
+- **Positioning**: A cross-account, cross-role multi-functional quick favorites bar browser extension for the AWS Console (Chrome, Firefox & macOS Safari 18+ Manifest V3).
 - **Core Value**: Leverages browser sync/local storage to completely solve the AWS Console pain point where favorites are isolated per account and role. Blends "Recently Visited" services with an official 220-service CDN icon library to deliver an instantaneous, native navigation experience.
 
 ---
@@ -163,13 +163,14 @@ The system uses a **three-tier storage architecture** balancing performance, cro
 
 ### 6. Cross-Browser Abstraction Layer
 
-Supports both **Google Chrome (Chromium)** and **Mozilla Firefox (Gecko)**:
+Supports **Google Chrome (Chromium)**, **Mozilla Firefox (Gecko)**, and **macOS Safari 18+ (WebKit)**:
 - Business code strictly avoids direct global calls to `chrome` or `browser`.
 - Integrates `webextension-polyfill` to unify Promise and Callback patterns.
 - Core abstraction interfaces:
   - `BrowserAPI` (`src/browser-api.ts`): Re-exports `storage` from `browser-storage.ts`, which owns browser detection internally. Tab-messaging helpers were removed once cross-tab sync moved entirely to `storage.onChanged` (see §5.6).
   - `BrowserStorageAPI` (`src/browser-storage.ts`): Encapsulates sync and local storage operations, including the `onChanged` event used as the single cross-tab sync driver.
-- Build pipeline: `scripts/bundle.ts` outputs `dist/chrome/` and `dist/firefox/` with browser-tailored Manifest V3 configurations (`gecko` ID in Firefox).
+- **Safari `storage.local` routing**: `src/browser-storage.ts` detects Safari via `isSafari()` and routes `storage.sync` operations to `storage.local` (avoiding iCloud sync requirements), while `storage.sync.clear()` removes only `STORAGE_DEFAULTS` keys so cached local metadata is preserved.
+- Build pipeline: `scripts/bundle.ts` outputs `dist/chrome/`, `dist/firefox/`, and `dist/safari/` with browser-tailored Manifest V3 configurations (`gecko` ID in Firefox); on macOS with Xcode installed, `npm run build:safari` (`scripts/build-safari.sh`) also generates the Xcode wrapper in `dist/safari-xcode/` and builds the macOS `.app` (requiring `*.console.aws.amazon.com` website access in Safari).
 
 ---
 
@@ -191,7 +192,7 @@ Supports both **Google Chrome (Chromium)** and **Mozilla Firefox (Gecko)**:
 ## 🇨🇳 中文
 
 ### 概述
-- **定位**：跨账户、跨角色的 AWS 控制台多功能快速收藏栏浏览器扩展（Chrome & Firefox Manifest V3）。
+- **定位**：跨账户、跨角色的 AWS 控制台多功能快速收藏栏浏览器扩展（Chrome、Firefox 与 macOS Safari 18+ Manifest V3）。
 - **核心价值**：通过浏览器本地与云同步存储，彻底解决 AWS 控制台收藏夹“按账户与角色隔离、切换即丢失”的痛点，并融合“最近访问（Recently Visited）”与官方 220 服务 CDN 图标库，实现无缝的原生化快捷导航体验。
 
 ---
@@ -345,13 +346,14 @@ Supports both **Google Chrome (Chromium)** and **Mozilla Firefox (Gecko)**:
 
 ### 6. 跨浏览器抽象层 (Cross-Browser Architecture)
 
-扩展支持 **Google Chrome (Chromium 引擎)** 与 **Mozilla Firefox (Gecko 引擎)**。
+扩展支持 **Google Chrome (Chromium 引擎)**、**Mozilla Firefox (Gecko 引擎)** 与 **macOS Safari 18+ (WebKit 引擎)**。
 - 业务代码严禁直接使用全局对象 `chrome` 或 `browser`。
 - 引入 `webextension-polyfill` 抹平 Promise 与 Callback 差异。
 - 核心抽象接口：
   - `BrowserAPI` (`src/browser-api.ts`)：仅再导出 `browser-storage.ts` 的 `storage`，浏览器类型检测由该模块内部持有。在跨标签页同步完全迁移至 `storage.onChanged` 后（见 §5.6），Tab 消息传递辅助函数已移除。
   - `BrowserStorageAPI` (`src/browser-storage.ts`)：封装 Sync 与 Local 存储操作，含作为唯一跨标签页同步驱动的 `onChanged` 事件。
-- 构建管线：通过 `scripts/bundle.ts` 分别输出 `dist/chrome/` 与 `dist/firefox/`，并注入差异化的 Manifest V3（Firefox 包含 `browser_specific_settings.gecko`）。
+- **Safari `storage.local` 路由**：`src/browser-storage.ts` 通过 `isSafari()` 检测 Safari 并将 `storage.sync` 操作路由至 `storage.local`（无需 iCloud 同步），且 `storage.sync.clear()` 仅清理 `STORAGE_DEFAULTS` 键以保留本地缓存元数据。
+- 构建管线：通过 `scripts/bundle.ts` 分别输出 `dist/chrome/`、`dist/firefox/` 与 `dist/safari/`，并注入差异化的 Manifest V3（Firefox 包含 `browser_specific_settings.gecko`）；在安装了 Xcode 的 macOS 上，`npm run build:safari`（`scripts/build-safari.sh`）还会生成 `dist/safari-xcode/` 并构建 `.app` 包装应用（需在 Safari 中授予 `*.console.aws.amazon.com` 网站访问权限）。
 
 ---
 

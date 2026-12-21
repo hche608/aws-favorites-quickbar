@@ -61,6 +61,7 @@ vi.mock('../../src/settings', () => ({
 }));
 
 vi.mock('../../src/browser-api', () => ({
+  isSafari: vi.fn(() => false),
   storage: {
     local: {
       get: vi.fn().mockResolvedValue({}),
@@ -92,11 +93,12 @@ import {
 import { mergeServices } from '../../src/services/service-merger';
 import { injectServices } from '../../src/quickbar/injector';
 import { loadSettings, applyVisualMode } from '../../src/settings';
-import { storage as browserStorage } from '../../src/browser-api';
+import { storage as browserStorage, isSafari } from '../../src/browser-api';
 
 describe('Content Script', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    (isSafari as Mock).mockReturnValue(false);
     (applyVisualMode as Mock).mockResolvedValue(undefined);
   });
 
@@ -406,6 +408,41 @@ describe('Content Script', () => {
       handler({ visualMode: { newValue: 'dark' } }, 'sync');
 
       await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(applyVisualMode).toHaveBeenCalledWith('dark');
+    });
+
+    it('should handle sync key changes arriving in local storage on Safari', async () => {
+      vi.resetModules();
+      (isSafari as Mock).mockReturnValue(true);
+      (isAWSConsolePage as Mock).mockReturnValue(true);
+      (isAWSConsoleHomepage as Mock).mockReturnValue(false);
+      (waitForElement as Mock).mockResolvedValue(document.createElement('ol'));
+      (loadSettings as Mock).mockResolvedValue({
+        favoriteIds: ['s3'],
+        maxServices: 10,
+        visualMode: 'dark'
+      });
+      (loadServicesFromStorage as Mock).mockReturnValue([]);
+      (mergeServices as Mock).mockReturnValue([]);
+
+      await import('../../src/content');
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      (injectServices as Mock).mockClear();
+      (applyVisualMode as Mock).mockClear();
+      (applyVisualMode as Mock).mockResolvedValue(undefined);
+
+      const calls = (browserStorage.onChanged.addListener as Mock).mock.calls;
+      const handler = calls[0]?.[0];
+      handler(
+        {
+          userFavorites: { newValue: ['s3'] },
+          visualMode: { newValue: 'dark' }
+        },
+        'local'
+      );
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(injectServices).toHaveBeenCalled();
       expect(applyVisualMode).toHaveBeenCalledWith('dark');
     });
   });

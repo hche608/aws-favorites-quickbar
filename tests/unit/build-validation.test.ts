@@ -157,6 +157,8 @@ describe('Build Validation Properties', () => {
         return (
           !file.includes('dist/chrome/') &&
           !file.includes('dist/firefox/') &&
+          !file.includes('dist/safari/') &&
+          !file.includes('dist/safari-xcode/') &&
           !file.includes('node_modules')
         );
       });
@@ -185,6 +187,8 @@ describe('Build Validation Properties', () => {
         return (
           !file.includes('dist/chrome/') &&
           !file.includes('dist/firefox/') &&
+          !file.includes('dist/safari/') &&
+          !file.includes('dist/safari-xcode/') &&
           !file.includes('node_modules')
         );
       });

@@ -32,7 +32,7 @@ import {
 } from './services/recently-visited-parser';
 import { mergeServices } from './services/service-merger';
 import { injectServices, QUICKBAR_SELECTORS } from './quickbar/injector';
-import { storage as browserStorage } from './browser-api';
+import { storage as browserStorage, isSafari } from './browser-api';
 import { Service } from './types';
 import { loadSettings, applyVisualMode, type ResolvedSettings } from './settings';
 import { resolveServiceIcon } from './services/service-icons';
@@ -227,8 +227,8 @@ async function syncQuickbarDisplay(cachedServices: Service[]): Promise<void> {
  * never writing back to storage (prevents cascading loops).
  */
 browserStorage.onChanged.addListener((changes, areaName) => {
-  // 1. Handle Popup setting changes (sync storage)
-  if (areaName === 'sync') {
+  // 1. Handle Popup setting changes (sync storage; Safari routes sync -> local)
+  if (areaName === 'sync' || (isSafari() && areaName === 'local')) {
     if (changes.userFavorites || changes.maxServices) {
       syncQuickbarDisplay([]).catch((error) => {
         console.warn('AWS Favorites Quickbar: Sync storage change re-render failed', error);

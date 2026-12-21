@@ -1,4 +1,4 @@
-.PHONY: clean compile bundle bundle-prod build-chrome build-firefox build-all dev test test-watch test-coverage test-verbose watch type-check lint lint-fix format format-check audit check-unused check-circular check-all security-check update help
+.PHONY: clean compile bundle bundle-prod build-chrome build-firefox build-safari build-all dev test test-watch test-coverage test-verbose watch type-check lint lint-fix format format-check audit check-unused check-circular check-all security-check update help
 
 # Clean build artifacts
 clean:
@@ -24,6 +24,10 @@ build-chrome:
 # Build for Firefox (production)
 build-firefox:
 	./scripts/build-firefox.sh
+
+# Build for Safari (production)
+build-safari:
+	./scripts/build-safari.sh
 
 # Build for all browsers (production)
 build-all: clean build-chrome build-firefox

@@ -152,12 +152,7 @@ describe('DOM Builder', () => {
         iconUrl: fc
           .option(fc.webUrl({ validSchemes: ['https'] }), { nil: null })
           .map((url) => url || ''),
-        consoleUrl: fc.webUrl({ validSchemes: ['https'] }).map((url) => {
-          return url
-            .replace(/\/\.\//g, '/')
-            .replace(/\/\.$/g, '')
-            .replace(/\/$/, '');
-        })
+        consoleUrl: fc.webUrl({ validSchemes: ['https'] })
       });
 
       fc.assert(
@@ -170,9 +165,7 @@ describe('DOM Builder', () => {
           const anchor = element?.querySelector('a');
           expect(anchor).not.toBeNull();
 
-          const normalizedHref = anchor?.href.replace(/\/$/, '') || '';
-          const normalizedUrl = service.consoleUrl.replace(/\/$/, '');
-          expect(normalizedHref).toContain(normalizedUrl);
+          expect(anchor?.href).toBe(new URL(service.consoleUrl).href);
 
           const img = element?.querySelector('img');
           expect(img).not.toBeNull();
