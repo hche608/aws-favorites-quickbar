@@ -211,7 +211,9 @@ describe('service-merger', () => {
             fc.array(serviceArbitrary),
             (userFavorites: Service[], recentServices: Service[]) => {
               // Skip if userFavorites is empty after filtering
-              if (userFavorites.length < 2) return;
+              if (userFavorites.length < 2) {
+                return;
+              }
 
               const merged = mergeServices(userFavorites, recentServices);
 
@@ -250,7 +252,9 @@ describe('service-merger', () => {
             }),
             (userFavorites: Service[], recentServices: Service[]) => {
               // Skip if recentServices is empty after filtering
-              if (recentServices.length < 2) return;
+              if (recentServices.length < 2) {
+                return;
+              }
 
               const merged = mergeServices(userFavorites, recentServices);
 

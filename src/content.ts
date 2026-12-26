@@ -235,7 +235,9 @@ browserStorage.onChanged.addListener((changes, areaName) => {
       });
     }
     if (changes.visualMode && changes.visualMode.newValue) {
-      applyVisualMode(changes.visualMode.newValue).catch(() => {});
+      applyVisualMode(changes.visualMode.newValue).catch((error) => {
+        console.warn('AWS Favorites Quickbar: Visual mode sync failed', error);
+      });
     }
   }
 
@@ -245,8 +247,8 @@ browserStorage.onChanged.addListener((changes, areaName) => {
       const data = changes.cachedServices.newValue;
       try {
         localStorage.setItem('awsFavoritesQuickbar_services', JSON.stringify(data));
-      } catch {
-        // Ignore storage write errors in restricted contexts
+      } catch (error) {
+        console.debug('AWS Favorites Quickbar: Failed to update localStorage cache', error);
       }
       const services = Array.isArray(data.services) ? data.services : [];
       if (services.length > 0) {

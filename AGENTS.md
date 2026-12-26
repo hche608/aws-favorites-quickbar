@@ -270,3 +270,36 @@ npm run run:firefox       # Interactive launch of system Firefox with extension 
 > - **Dependabot Guard**: `.github/dependabot.yml` explicitly ignores major updates for `typescript` (`version-update:semver-major`) to keep PR builds clean until tooling catches up.
 >
 > **When to upgrade:** Re-evaluate upgrading to TS 7 once `@typescript-eslint` officially releases support for TypeScript >= 7.1 (tracked in issue #10940).
+
+---
+
+## 10. Dual-Gate RDD & Protected Test Surface
+
+### Human vs Producer Authority (`Frame → Map → Approve → Pause`)
+
+- **Human (Owner / Reviewer):** Holds authority over `Frame` (problem statement & desired outcome), `Approve` (explicit sign-off on plan, risk tier, and acceptance criteria), and `Pause` (halting or redirecting scope).
+- **Producer (AI Agent / Developer):** Executes implementation, tests, and evidence collection within the approved frame. Producers **never** self-approve scope changes, weaken assertions, or modify protected test surfaces without explicit Human approval.
+
+### Risk Tiers (`L1` / `L2` / `L3`)
+
+| Tier | Scope | Verification & Gate |
+| :--- | :--- | :--- |
+| **`L1` (Low)** | Docs, comments, formatting, non-functional refactors | `npm run check:all` |
+| **`L2` (Medium)** | Feature/bugfix in `src/`, popup/quickbar UI, unit/integration/offline E2E | `npm run check:all` + `npm run test:ui:offline` + `npm run test:firefox` |
+| **`L3` (High)** | Permissions/manifests, SigV4/network, CI/release workflows, protected test surface | `L2` gates + explicit Human review & approval provenance |
+
+### RED → GREEN E2E & Bug-Regression Rules
+
+- Every bug fix and new behavior must start with a **RED** failing test (unit, integration, or offline/live E2E) that reproduces the defect before the fix is applied, followed by **GREEN** verification after the fix.
+- Never replace a failing check with a silent skip (`if (...) { ... } else { console.log('skipped') }`). Missing prerequisites must fail explicitly or report `BLOCKED`.
+
+### Protected Test Surface
+
+The following paths are **protected** and must not be weakened or modified to make broken code pass:
+
+- `tests/e2e/*invariants.spec.ts`
+- `tests/fixtures/**`
+- `tests/helpers/**`
+- `vitest.config.mjs`
+
+PRs touching any protected path fail CI unless the PR carries the `approved-test-change` label (granted only after Human review).

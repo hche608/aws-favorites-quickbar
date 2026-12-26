@@ -107,7 +107,7 @@ describe('icon-extractor', () => {
     });
 
     it('should return empty map when no console links found', async () => {
-      setupDOM(`<div>No AWS links here</div>`);
+      setupDOM('<div>No AWS links here</div>');
 
       const result = await extractIconUrlsFromConsole();
 
