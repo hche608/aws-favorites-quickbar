@@ -83,7 +83,7 @@ test.describe('Quickbar Dynamic & Randomized Stress Testing', () => {
       const selectedIds = sampleSize(availableServiceIds, count);
 
       console.log(`\n🎲 --- Round ${roundIdx + 1}: ${name} ---`);
-      console.log(`🎯 Testing Random Selection:`, selectedIds);
+      console.log('🎯 Testing Random Selection:', selectedIds);
 
       // Inject randomized favorites into sync storage
       await setE2EFavorites(context, extensionId, selectedIds);
@@ -119,7 +119,7 @@ test.describe('Quickbar Dynamic & Randomized Stress Testing', () => {
         return Array.from(injectedElements).map((el) => el.getAttribute('data-service-id'));
       });
 
-      console.log(`📋 Injected DOM IDs:`, renderedServiceIds);
+      console.log('📋 Injected DOM IDs:', renderedServiceIds);
 
       // Verify the injected favorites appear at the start in the exact requested order
       for (let i = 0; i < selectedIds.length; i++) {

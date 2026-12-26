@@ -40,7 +40,12 @@ export function findCodePipelineClient(): any {
                     try {
                       cachedCodePipelineClient = new exp.CodePipeline();
                       return;
-                    } catch {}
+                    } catch (error) {
+                      console.debug(
+                        'AWS Favorites Quickbar: Failed to instantiate CodePipeline client',
+                        error
+                      );
+                    }
                   }
                   if (exp.default && typeof exp.default.getPipelineState === 'function') {
                     cachedCodePipelineClient = exp.default;
@@ -50,8 +55,8 @@ export function findCodePipelineClient(): any {
               }
             }
           ]);
-        } catch {
-          // Ignore chunk push error
+        } catch (error) {
+          console.debug('AWS Favorites Quickbar: Failed to probe webpackChunk', error);
         }
       }
     }

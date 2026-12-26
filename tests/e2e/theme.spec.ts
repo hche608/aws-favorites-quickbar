@@ -94,18 +94,15 @@ test.describe('Theme & Visual Mode E2E Tests', () => {
     const radioGroup = page.locator('[data-testid="visualModeRadioGroup"]');
     const hasRadioGroup = (await radioGroup.count()) > 0;
 
-    if (hasRadioGroup) {
-      console.log('Found [data-testid="visualModeRadioGroup"] on AWS Console page');
-      const darkRadio = page.locator('input[type="radio"][value="dark"]');
-      if ((await darkRadio.count()) > 0) {
-        // Should be checked
-        await expect(darkRadio).toBeChecked();
-      }
-    } else {
-      console.log(
-        'ℹ️ Native [data-testid="visualModeRadioGroup"] not rendered in current view (gracefully skipped)'
+    if (!hasRadioGroup) {
+      throw new Error(
+        'BLOCKED: Native [data-testid="visualModeRadioGroup"] not rendered in current AWS Console view'
       );
     }
+
+    console.log('Found [data-testid="visualModeRadioGroup"] on AWS Console page');
+    const darkRadio = page.locator('input[type="radio"][value="dark"]');
+    await expect(darkRadio).toBeChecked();
 
     // Verify no extension-related uncaught exceptions occurred
     const extensionErrors = errors.filter(

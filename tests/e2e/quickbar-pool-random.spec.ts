@@ -72,7 +72,7 @@ test.describe('Quickbar Full 220-Service Pool Random Stress Testing', () => {
       const selectedIds = sampleSize(availableIds, count);
 
       console.log(`\n🎲 --- Round ${roundIdx + 1}: ${name} ---`);
-      console.log(`🎯 Testing Random Services:`, selectedIds);
+      console.log('🎯 Testing Random Services:', selectedIds);
 
       // Inject chosen random favorites into sync storage
       await setE2EFavorites(context, extensionId, selectedIds);
@@ -108,7 +108,7 @@ test.describe('Quickbar Full 220-Service Pool Random Stress Testing', () => {
         return Array.from(injectedElements).map((el) => el.getAttribute('data-service-id'));
       });
 
-      console.log(`📋 Injected DOM IDs:`, renderedServiceIds);
+      console.log('📋 Injected DOM IDs:', renderedServiceIds);
 
       for (let i = 0; i < selectedIds.length; i++) {
         expect(renderedServiceIds[i]).toBe(selectedIds[i]);

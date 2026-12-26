@@ -20,6 +20,28 @@ jobs:
       - run: npm run type-check
       - run: npm run lint
       - run: npm run format:check
+      - run: npm run check:circular
+
+  protected-test-surface:
+    name: Protected Test Surface Check
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Verify protected test surface
+        env:
+          HAS_APPROVED_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'approved-test-change') }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          CHANGED_FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD")
+          PROTECTED=$(echo "$CHANGED_FILES" | grep -E '^(tests/e2e/.*invariants\.spec\.ts|tests/fixtures/|tests/helpers/|vitest\.config\.mjs$)' || true)
+          if [ -n "$PROTECTED" ] && [ "$HAS_APPROVED_LABEL" != "true" ]; then
+            echo "::error::PR modifies protected test surface without the 'approved-test-change' label:"
+            echo "$PROTECTED"
+            exit 1
+          fi
 
   test:
     name: Test & Coverage
@@ -50,8 +72,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:all
-      - run: npx playwright install --with-deps chromium
-      - run: xvfb-run --auto-servernum npx playwright test tests/e2e/*invariants.spec.ts
+      - run: npx playwright install --with-deps chromium firefox
+      - name: Run Chromium offline invariants
+        env:
+          PLAYWRIGHT_HTML_REPORT: playwright-report/chromium
+        run: xvfb-run --auto-servernum npx playwright test tests/e2e/*invariants.spec.ts
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: playwright-report-chromium
+          path: playwright-report/chromium/
+      - name: Run Firefox E2E and web-ext lint
+        env:
+          PLAYWRIGHT_HTML_REPORT: playwright-report/firefox
+        run: xvfb-run --auto-servernum npm run test:firefox
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: playwright-report-firefox
+          path: playwright-report/firefox/
 
   security:
     name: Security Audit

@@ -36,11 +36,15 @@ test.describe('Firefox Distribution Visual & Interactive Automation Suite', () =
                   maxServices: 10,
                   visualMode: 'dark'
                 };
-                if (cb) cb(data);
+                if (cb) {
+                  cb(data);
+                }
                 return Promise.resolve(data);
               },
               set: (_data: any, cb: any) => {
-                if (cb) cb();
+                if (cb) {
+                  cb();
+                }
                 return Promise.resolve();
               }
             },
@@ -50,11 +54,15 @@ test.describe('Firefox Distribution Visual & Interactive Automation Suite', () =
                   cachedServices: services,
                   injectionStatus: 'success'
                 };
-                if (cb) cb(data);
+                if (cb) {
+                  cb(data);
+                }
                 return Promise.resolve(data);
               },
               set: (_data: any, cb: any) => {
-                if (cb) cb();
+                if (cb) {
+                  cb();
+                }
                 return Promise.resolve();
               }
             }
@@ -105,22 +113,30 @@ test.describe('Firefox Distribution Visual & Interactive Automation Suite', () =
                   maxServices: 10,
                   visualMode: 'light'
                 };
-                if (cb) cb(data);
+                if (cb) {
+                  cb(data);
+                }
                 return Promise.resolve(data);
               },
               set: (_data: any, cb: any) => {
-                if (cb) cb();
+                if (cb) {
+                  cb();
+                }
                 return Promise.resolve();
               }
             },
             local: {
               get: (_keys: any, cb: any) => {
                 const data = { cachedServices: services, injectionStatus: 'success' };
-                if (cb) cb(data);
+                if (cb) {
+                  cb(data);
+                }
                 return Promise.resolve(data);
               },
               set: (_data: any, cb: any) => {
-                if (cb) cb();
+                if (cb) {
+                  cb();
+                }
                 return Promise.resolve();
               }
             }

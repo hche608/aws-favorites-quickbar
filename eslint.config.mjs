@@ -10,7 +10,7 @@ const config = [
       parserOptions: {
         ecmaVersion: 2020,
         sourceType: 'module',
-        project: './tsconfig.json'
+        project: './tsconfig.check.json'
       },
       globals: {
         // Browser globals
@@ -72,8 +72,7 @@ const config = [
     // Test files have more relaxed rules
     files: ['tests/**/*.ts'],
     rules: {
-      '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-unused-vars': 'off'
+      '@typescript-eslint/no-explicit-any': 'off'
     }
   },
   {
@@ -82,8 +81,8 @@ const config = [
       'node_modules/**',
       'dist/**',
       'coverage/**',
-      '*.js', // Ignore any remaining JS files
-      '*.d.ts' // Ignore declaration files
+      '**/*.js', // Ignore any remaining JS files
+      '**/*.d.ts' // Ignore declaration files
     ]
   }
 ];
