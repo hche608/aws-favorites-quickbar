@@ -15,11 +15,19 @@ const { TextEncoder, TextDecoder } = require('util');
 const originalConsoleError = console.error;
 console.error = (...args: any[]) => {
   const firstArg = args[0];
-  if (firstArg instanceof Error && firstArg.message.includes('Not implemented')) return;
-  if (typeof firstArg === 'string' && firstArg.includes('Not implemented')) return;
+  if (firstArg instanceof Error && firstArg.message.includes('Not implemented')) {
+    return;
+  }
+  if (typeof firstArg === 'string' && firstArg.includes('Not implemented')) {
+    return;
+  }
   // Check if any arg is an Error with "Not implemented"
-  if (args.some((a) => a instanceof Error && a.message?.includes('Not implemented'))) return;
-  if (args.some((a) => typeof a === 'object' && a?.type === 'not implemented')) return;
+  if (args.some((a) => a instanceof Error && a.message?.includes('Not implemented'))) {
+    return;
+  }
+  if (args.some((a) => typeof a === 'object' && a?.type === 'not implemented')) {
+    return;
+  }
   originalConsoleError(...args);
 };
 
@@ -50,8 +58,8 @@ expect.extend({
       pass,
       message: () =>
         pass
-          ? `Expected element not to be a valid service element`
-          : `Expected element to be a valid service element with data-service-id attribute and anchor tag`
+          ? 'Expected element not to be a valid service element'
+          : 'Expected element to be a valid service element with data-service-id attribute and anchor tag'
     };
   },
 
@@ -90,8 +98,8 @@ expect.extend({
       pass,
       message: () =>
         pass
-          ? `Expected array to have duplicate IDs`
-          : `Expected array to have no duplicate IDs, but found duplicates`
+          ? 'Expected array to have duplicate IDs'
+          : 'Expected array to have no duplicate IDs, but found duplicates'
     };
   }
 });

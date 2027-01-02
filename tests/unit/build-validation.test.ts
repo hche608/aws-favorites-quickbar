@@ -2,7 +2,6 @@
  * Property-based tests for TypeScript build validation
  */
 
-import * as fc from 'fast-check';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -221,6 +220,26 @@ describe('Manifest host permissions', () => {
     for (const manifestPath of ['manifest.json', 'manifest.firefox.json']) {
       const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
       expect(manifest.host_permissions).toEqual(['https://*.console.aws.amazon.com/*']);
+    }
+  });
+
+  it('should validate manifest schema and version parity with package.json', () => {
+    const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+    for (const manifestPath of ['manifest.json', 'manifest.firefox.json']) {
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      expect(manifest.manifest_version).toBe(3);
+      expect(manifest.version).toBe(pkg.version);
+      expect(Array.isArray(manifest.permissions)).toBe(true);
+      expect(manifest.permissions).toContain('storage');
+      expect(Array.isArray(manifest.host_permissions)).toBe(true);
+      expect(Array.isArray(manifest.content_scripts)).toBe(true);
+      expect(manifest.content_scripts.length).toBeGreaterThan(0);
+      for (const script of manifest.content_scripts) {
+        expect(Array.isArray(script.matches)).toBe(true);
+        expect(script.matches.length).toBeGreaterThan(0);
+        expect(Array.isArray(script.js)).toBe(true);
+        expect(script.js.length).toBeGreaterThan(0);
+      }
     }
   });
 });

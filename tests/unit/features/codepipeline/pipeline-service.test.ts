@@ -259,7 +259,9 @@ describe('CodePipeline pipeline-service', () => {
 
       let dispatchCount = 0;
       const bridgeHandler = (event: MessageEvent) => {
-        if (event.data?.type !== 'AWS_FAVORITES_GET_PIPELINE_STATE') return;
+        if (event.data?.type !== 'AWS_FAVORITES_GET_PIPELINE_STATE') {
+          return;
+        }
         dispatchCount++;
         window.dispatchEvent(
           new MessageEvent('message', {

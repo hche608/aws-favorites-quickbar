@@ -121,7 +121,9 @@ test.describe('Popup UI & Interaction E2E Suite', () => {
     await page.evaluate(() => {
       const fromEl = document.querySelector('[data-service-id="lambda"]') as HTMLElement;
       const toEl = document.querySelector('[data-service-id="s3"]') as HTMLElement;
-      if (!fromEl || !toEl) throw new Error('Elements not found for drag');
+      if (!fromEl || !toEl) {
+        throw new Error('Elements not found for drag');
+      }
 
       fromEl.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true }));
       toEl.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true }));

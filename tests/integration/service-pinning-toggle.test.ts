@@ -51,14 +51,18 @@ describe('Service Pinning Toggle Property Tests', () => {
 
             // Verify service is now pinned
             const pinnedAfterAdd = currentFavorites.some((id) => id === serviceId.toLowerCase());
-            if (!pinnedAfterAdd) return false;
+            if (!pinnedAfterAdd) {
+              return false;
+            }
 
             // Simulate unpin operation
             currentFavorites = currentFavorites.filter((id) => id !== serviceId.toLowerCase());
 
             // Verify service is now unpinned
             const pinnedAfterRemove = currentFavorites.some((id) => id === serviceId.toLowerCase());
-            if (pinnedAfterRemove) return false;
+            if (pinnedAfterRemove) {
+              return false;
+            }
 
             // Property: If service was initially unpinned, it should be unpinned after pin+unpin
             // If it was initially pinned, it should be unpinned after pin+unpin (since we removed it)
@@ -155,7 +159,9 @@ describe('Service Pinning Toggle Property Tests', () => {
 
             // Should only have one instance
             const count = currentFavorites.filter((id) => id === lowerServiceId).length;
-            if (count !== 1) return false;
+            if (count !== 1) {
+              return false;
+            }
 
             // Unpin with mixed case
             const mixedServiceId = serviceId
@@ -186,7 +192,9 @@ describe('Service Pinning Toggle Property Tests', () => {
               new Set(otherFavorites.map((id) => id.toLowerCase()))
             ).filter((id) => id !== serviceId.toLowerCase());
 
-            if (uniqueOtherFavorites.length === 0) return true; // Skip if no other favorites
+            if (uniqueOtherFavorites.length === 0) {
+              return true;
+            } // Skip if no other favorites
 
             let currentFavorites = [...uniqueOtherFavorites];
             const initialOtherCount = currentFavorites.length;
@@ -200,7 +208,9 @@ describe('Service Pinning Toggle Property Tests', () => {
             const allOthersPresent = uniqueOtherFavorites.every((otherId) =>
               currentFavorites.some((id) => id === otherId)
             );
-            if (!allOthersPresent) return false;
+            if (!allOthersPresent) {
+              return false;
+            }
 
             // Unpin the service
             currentFavorites = currentFavorites.filter((id) => id !== serviceId.toLowerCase());

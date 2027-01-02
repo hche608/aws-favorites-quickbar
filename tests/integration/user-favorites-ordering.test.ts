@@ -153,14 +153,18 @@ describe('User Favorites Ordering Property Tests', () => {
               );
 
               // Each user service should be found in the original array
-              if (originalIndex === -1) return false;
+              if (originalIndex === -1) {
+                return false;
+              }
 
               // Check that the relative order is preserved
               if (i > 0) {
                 const prevOriginalIndex = uniqueUserFavorites.findIndex(
                   (s) => s.id.toLowerCase() === userServicesInMerged[i - 1].id.toLowerCase()
                 );
-                if (prevOriginalIndex >= originalIndex) return false;
+                if (prevOriginalIndex >= originalIndex) {
+                  return false;
+                }
               }
             }
 

@@ -39,7 +39,9 @@ export const test = base.extend<TestFixtures>({
       const manager = document.querySelector('extensions-manager');
       const itemList = manager?.shadowRoot?.querySelector('extensions-item-list');
       const items = itemList?.shadowRoot?.querySelectorAll('extensions-item');
-      if (!items || items.length === 0) return '';
+      if (!items || items.length === 0) {
+        return '';
+      }
       return (items[0] as any).id || '';
     });
     await extPage.close();

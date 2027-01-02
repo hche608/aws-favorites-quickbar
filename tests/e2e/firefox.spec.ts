@@ -66,7 +66,7 @@ test.describe('Firefox MV3 Compatibility Suite', () => {
     );
 
     const report = JSON.parse(output);
-    console.log(`📊 Linter summary:`, {
+    console.log('📊 Linter summary:', {
       errors: report.summary.errors,
       warnings: report.summary.warnings,
       notices: report.summary.notices

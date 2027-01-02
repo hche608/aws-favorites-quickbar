@@ -64,8 +64,12 @@ describe('service-list-renderer', () => {
         const item = document.createElement('div');
         item.className = 'service-item';
         item.dataset.serviceId = service.id;
-        if (isSelected) item.classList.add('selected');
-        if (isDraggable) item.draggable = true;
+        if (isSelected) {
+          item.classList.add('selected');
+        }
+        if (isDraggable) {
+          item.draggable = true;
+        }
         item.textContent = service.name;
         return item;
       }

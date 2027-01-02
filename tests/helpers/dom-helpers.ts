@@ -207,7 +207,9 @@ export function simulateTyping(element: HTMLInputElement, text: string): void {
  * @returns Visible text content
  */
 export function getVisibleText(element: HTMLElement | null): string {
-  if (!element) return '';
+  if (!element) {
+    return '';
+  }
 
   const clone = element.cloneNode(true) as HTMLElement;
 
@@ -226,7 +228,9 @@ export function getVisibleText(element: HTMLElement | null): string {
  * @returns True if element is visible
  */
 export function isElementVisible(element: HTMLElement | null): boolean {
-  if (!element) return false;
+  if (!element) {
+    return false;
+  }
 
   const style = window.getComputedStyle(element);
   return (

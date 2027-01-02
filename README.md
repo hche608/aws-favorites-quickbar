@@ -46,7 +46,7 @@ npm run security-check
 - 🎨 Drag-and-drop reordering of favorites
 - 💾 Persistent storage across browser sessions
 - 🔒 100% TypeScript with strict type safety
-- ✅ Comprehensive test coverage (550 unit/integration tests + 38 E2E tests, 94%+ core module coverage)
+- ✅ Comprehensive unit, integration, and Playwright E2E test coverage
 - 🛡️ Zero security vulnerabilities
 - 🌐 Cross-browser compatible (Chrome, Firefox & macOS Safari 18+)
 
@@ -123,10 +123,10 @@ aws-favorites-quickbar/
 │   ├── quickbar/         # Quickbar modules (CSS extraction, DOM building, injection)
 │   └── popup/            # Popup modules (storage, search, UI state, drag-drop)
 ├── tests/                # Test suite
-│   ├── unit/             # Unit + integration tests (Vitest, 49 test files, 550 tests total)
+│   ├── unit/             # Unit + integration tests (Vitest)
 │   │   └── features/codepipeline/ # CodePipeline parser & feature unit tests
 │   ├── integration/      # Integration workflow tests (Vitest)
-│   ├── e2e/              # Browser E2E & visual regression tests (Playwright, 16 specs, 38 tests)
+│   ├── e2e/              # Browser E2E & visual regression tests (Playwright)
 │   │   ├── popup-layout-invariants.spec.ts    # Offline UI layout & zero-overflow invariant
 │   │   └── codepipeline-hover-invariants.spec.ts # Offline CodePipeline popover invariant
 │   └── helpers/          # Test utilities and fixtures
@@ -159,7 +159,7 @@ aws-favorites-quickbar/
 ### Prerequisites
 
 - Node.js 16+ and npm
-- TypeScript 5.x (installed as dev dependency)
+- TypeScript 6.x (installed as dev dependency)
 
 ### Build Process
 
@@ -308,8 +308,8 @@ The test suite includes cross-browser compatibility tests:
 npm test
 
 # Run browser-specific tests
-npm test -- tests/unit/browser-compatibility.test.js
-npm test -- tests/unit/core-logic-browser-independence.test.js
+npm test -- tests/unit/browser-compatibility.test.ts
+npm test -- tests/unit/core-logic-browser-independence.test.ts
 ```
 
 These tests verify:
@@ -368,27 +368,13 @@ npm run test:verbose
 
 ### Test Coverage
 
-The project maintains **comprehensive test coverage**:
-- 79% statement coverage (749/947)
-- 79% branch coverage (222/278)
-- 77% function coverage (128/165)
-- 79% line coverage (717/901)
-
-**Module-Specific Coverage:**
-- Utils: 97% statements, 87% branches, 100% functions
-- Services: 89% statements, 79% branches, 94% functions
-- Quickbar: 100% statements, 97% branches, 100% functions
-- Popup: 97% statements, 95% branches, 91% functions
-
-Coverage reports are generated in the `coverage/` directory. Open `coverage/index.html` to view detailed reports.
-
-**Note:** Entry point files (content.ts, popup.ts) show 0% in unit test coverage but are fully validated through integration tests.
+Run `npm run test:coverage` to generate live V8 coverage reports in the `coverage/` directory (open `coverage/index.html` for details). Coverage thresholds are enforced in `vitest.config.mjs`.
 
 ### Test Structure
 
 ```
 tests/
-├── unit/              # Unit tests for individual modules (TypeScript, 49 test files, 550 tests)
+├── unit/              # Unit tests for individual modules (TypeScript)
 │   ├── utils/         # DOM, storage, region utilities
 │   ├── services/      # Icon extraction, validation, 220 CDN icons catalog, parsing, merging
 │   ├── features/      # CodePipeline parser & model unit tests
@@ -402,7 +388,7 @@ tests/
 │   ├── service-pinning-toggle.test.ts
 │   ├── drag-drop-persistence.test.ts
 │   └── error-scenarios.test.ts
-├── e2e/               # Browser E2E & visual regression tests (Playwright, 16 specs, 38 tests)
+├── e2e/               # Browser E2E & visual regression tests (Playwright)
 │   ├── helpers/       # AWS auth session & storage helper utilities
 │   ├── fixtures.ts    # Persistent Chrome context fixture
 │   ├── popup-layout-invariants.spec.ts    # Offline UI layout & zero-overflow invariant
@@ -514,7 +500,7 @@ npm run check:all           # Type check + lint + format + tests
 - **Code Quality:** 0 errors, 0 warnings
 - **Security:** 0 vulnerabilities
 - **Circular Dependencies:** 0 found
-- **Tests:** 550 unit & integration tests passing (49 files), 0 failures; 38 E2E tests passing
+- **Tests:** All unit, integration, and E2E test suites passing
 - **Code Formatting:** All files properly formatted
 
 **Comprehensive Check:**

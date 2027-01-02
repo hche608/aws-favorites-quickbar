@@ -35,7 +35,9 @@ describe('Drag-and-Drop Order Persistence Property Tests', () => {
             // Ensure unique favorites
             const uniqueFavorites = Array.from(new Set(favorites.map((id) => id.toLowerCase())));
 
-            if (uniqueFavorites.length < 2) return true; // Skip if not enough items
+            if (uniqueFavorites.length < 2) {
+              return true;
+            } // Skip if not enough items
 
             // Normalize indices
             const normalizedFromIndex = fromIndex % uniqueFavorites.length;
@@ -53,10 +55,14 @@ describe('Drag-and-Drop Order Persistence Property Tests', () => {
             const storedFavorites = (global as any).chrome.storage.sync.data.userFavorites;
 
             // Property: Stored order should match the reordered array
-            if (storedFavorites.length !== reordered.length) return false;
+            if (storedFavorites.length !== reordered.length) {
+              return false;
+            }
 
             for (let i = 0; i < reordered.length; i++) {
-              if (storedFavorites[i] !== reordered[i]) return false;
+              if (storedFavorites[i] !== reordered[i]) {
+                return false;
+              }
             }
 
             return true;
@@ -79,7 +85,9 @@ describe('Drag-and-Drop Order Persistence Property Tests', () => {
             // Ensure unique favorites
             const uniqueFavorites = Array.from(new Set(favorites.map((id) => id.toLowerCase())));
 
-            if (uniqueFavorites.length < 2) return true;
+            if (uniqueFavorites.length < 2) {
+              return true;
+            }
 
             const normalizedFromIndex = fromIndex % uniqueFavorites.length;
             const normalizedToIndex = toIndex % uniqueFavorites.length;
@@ -113,7 +121,9 @@ describe('Drag-and-Drop Order Persistence Property Tests', () => {
         fc.property(fc.array(serviceIdArbitrary, { minLength: 2, maxLength: 10 }), (favorites) => {
           const uniqueFavorites = Array.from(new Set(favorites.map((id) => id.toLowerCase())));
 
-          if (uniqueFavorites.length < 2) return true;
+          if (uniqueFavorites.length < 2) {
+            return true;
+          }
 
           const firstItem = uniqueFavorites[0];
           const reordered = [...uniqueFavorites];
@@ -140,7 +150,9 @@ describe('Drag-and-Drop Order Persistence Property Tests', () => {
         fc.property(fc.array(serviceIdArbitrary, { minLength: 2, maxLength: 10 }), (favorites) => {
           const uniqueFavorites = Array.from(new Set(favorites.map((id) => id.toLowerCase())));
 
-          if (uniqueFavorites.length < 2) return true;
+          if (uniqueFavorites.length < 2) {
+            return true;
+          }
 
           const lastItem = uniqueFavorites[uniqueFavorites.length - 1];
           const reordered = [...uniqueFavorites];
@@ -170,7 +182,9 @@ describe('Drag-and-Drop Order Persistence Property Tests', () => {
           (favorites, swapIndex) => {
             const uniqueFavorites = Array.from(new Set(favorites.map((id) => id.toLowerCase())));
 
-            if (uniqueFavorites.length < 2) return true;
+            if (uniqueFavorites.length < 2) {
+              return true;
+            }
 
             const normalizedIndex = swapIndex % (uniqueFavorites.length - 1);
             const item1 = uniqueFavorites[normalizedIndex];
@@ -206,7 +220,9 @@ describe('Drag-and-Drop Order Persistence Property Tests', () => {
           (favorites, index) => {
             const uniqueFavorites = Array.from(new Set(favorites.map((id) => id.toLowerCase())));
 
-            if (uniqueFavorites.length < 2) return true;
+            if (uniqueFavorites.length < 2) {
+              return true;
+            }
 
             const normalizedIndex = index % uniqueFavorites.length;
 
@@ -216,10 +232,14 @@ describe('Drag-and-Drop Order Persistence Property Tests', () => {
             reordered.splice(normalizedIndex, 0, movedItem);
 
             // Property: Order should remain unchanged
-            if (reordered.length !== uniqueFavorites.length) return false;
+            if (reordered.length !== uniqueFavorites.length) {
+              return false;
+            }
 
             for (let i = 0; i < uniqueFavorites.length; i++) {
-              if (reordered[i] !== uniqueFavorites[i]) return false;
+              if (reordered[i] !== uniqueFavorites[i]) {
+                return false;
+              }
             }
 
             return true;
@@ -241,7 +261,9 @@ describe('Drag-and-Drop Order Persistence Property Tests', () => {
           async (favorites, fromIndex, toIndex) => {
             const uniqueFavorites = Array.from(new Set(favorites.map((id) => id.toLowerCase())));
 
-            if (uniqueFavorites.length < 2) return true;
+            if (uniqueFavorites.length < 2) {
+              return true;
+            }
 
             const normalizedFromIndex = fromIndex % uniqueFavorites.length;
             const normalizedToIndex = toIndex % uniqueFavorites.length;
@@ -259,10 +281,14 @@ describe('Drag-and-Drop Order Persistence Property Tests', () => {
             const loaded = result.userFavorites;
 
             // Property: Loaded order should match saved order
-            if (loaded.length !== reordered.length) return false;
+            if (loaded.length !== reordered.length) {
+              return false;
+            }
 
             for (let i = 0; i < reordered.length; i++) {
-              if (loaded[i] !== reordered[i]) return false;
+              if (loaded[i] !== reordered[i]) {
+                return false;
+              }
             }
 
             return true;

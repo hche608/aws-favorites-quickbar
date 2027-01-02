@@ -50,14 +50,14 @@ test.describe('Real-Time Cross-Tab Sync Suite', () => {
     console.log(`⭐ "${serviceIdToPin}" pinned in Popup.`);
 
     // 5. Verify Tab 1 (Console Home) updates in real time WITHOUT reload
-    console.log(`⏳ Checking Tab 1 (Console Home) for real-time update...`);
+    console.log('⏳ Checking Tab 1 (Console Home) for real-time update...');
     await expect(page1.locator(`[data-service-id="${serviceIdToPin}"]`)).toBeVisible({
       timeout: 5_000
     });
     console.log(`🎉 Tab 1 updated with "${serviceIdToPin}" without reload!`);
 
     // 6. Verify Tab 2 (S3 Console) updates in real time WITHOUT reload
-    console.log(`⏳ Checking Tab 2 (S3 Console) for real-time update...`);
+    console.log('⏳ Checking Tab 2 (S3 Console) for real-time update...');
     await expect(page2.locator(`[data-service-id="${serviceIdToPin}"]`)).toBeVisible({
       timeout: 5_000
     });

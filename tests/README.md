@@ -6,13 +6,13 @@ This directory contains the test infrastructure for the AWS Favorites Quickbar e
 
 ```
 tests/
-├── setup.js              # Global test configuration and custom matchers
+├── setup.ts              # Global test configuration and custom matchers
 ├── helpers/
-│   ├── mocks.js         # Chrome API and DOM mocks
-│   ├── fixtures.js      # Sample data generators
-│   └── dom-helpers.js   # DOM manipulation utilities
-└── unit/                # Unit tests (to be created)
-    └── integration/     # Integration tests (to be created)
+│   ├── mocks.ts         # Chrome API and DOM mocks
+│   ├── fixtures.ts      # Sample data generators
+│   └── dom-helpers.ts   # DOM manipulation utilities
+├── unit/                # Unit tests
+└── integration/         # Integration tests
 ```
 
 ## Running Tests
@@ -179,11 +179,4 @@ await waitForCondition(() => element.textContent === 'Done', 1000);
 
 ## Coverage Thresholds
 
-The project requires the following minimum coverage:
-
-- Lines: 90%
-- Branches: 85%
-- Functions: 90%
-- Statements: 90%
-
-Coverage reports are generated in the `coverage/` directory.
+Coverage thresholds are configured and enforced in `vitest.config.mjs`. Run `npm run test:coverage` to generate reports in `coverage/`.

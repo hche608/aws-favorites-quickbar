@@ -92,19 +92,11 @@ test.describe('Coverage Gap Tests', () => {
     const codebuildItem = page.locator('.service-item[data-service-id="codebuild"]');
     const codepipelineItem = page.locator('.service-item[data-service-id="codepipeline"]');
 
-    if ((await codebuildItem.count()) > 0) {
-      await expect(codebuildItem).toHaveClass(/selected/);
-      console.log('✅ codebuild correctly identified as separate service (not "codesuite")');
-    } else {
-      console.log('ℹ️ codebuild not in cached services — skipping DOM assertion');
-    }
+    await expect(codebuildItem).toHaveClass(/selected/);
+    console.log('✅ codebuild correctly identified as separate service (not "codesuite")');
 
-    if ((await codepipelineItem.count()) > 0) {
-      await expect(codepipelineItem).toHaveClass(/selected/);
-      console.log('✅ codepipeline correctly identified as separate service (not "codesuite")');
-    } else {
-      console.log('ℹ️ codepipeline not in cached services — skipping DOM assertion');
-    }
+    await expect(codepipelineItem).toHaveClass(/selected/);
+    console.log('✅ codepipeline correctly identified as separate service (not "codesuite")');
 
     // Verify storage has the correct IDs, NOT "codesuite"
     const syncData = await getE2EStorage(context, extensionId, 'sync');
