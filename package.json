@@ -41,7 +41,7 @@
     "@types/chrome": "^0.3.10",
     "@types/firefox-webext-browser": "^143.0.1",
     "@types/node": "^26.6.12",
-    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/eslint-plugin": "^8.79.0",
     "@typescript-eslint/parser": "^8.72.2",
     "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.28.2",
@@ -50,7 +50,7 @@
     "jsdom": "^31.3.0",
     "madge": "^8.0.0",
     "prettier": "^3.10.3",
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "^6.0.3",
     "vitest": "^5.1.0",
     "web-ext": "^10.10.0"
